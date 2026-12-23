@@ -17,6 +17,16 @@ static bool make_screen(void)
     return screen && SDL_SetTextureScaleMode(screen, SDL_SCALEMODE_PIXELART);
 }
 
+void window_rebuild(void)
+{
+    const uint32_t *picture;
+
+    make_screen();
+    monitor_picture(&picture);
+    SDL_UpdateTexture(screen, NULL, picture, SCREEN_COLUMNS * sizeof *picture);
+    window_show_picture(true);
+}
+
 /* Behind the settings. The game stands still, so its last picture is still in the texture. */
 void window_draw_behind(int wide, int high)
 {
@@ -188,9 +198,8 @@ void window_handle_events(void)
                 move(event.button.x, event.button.y);
             mouse_button_event(event.button.button, event.button.down);
             break;
-        case SDL_EVENT_RENDER_DEVICE_RESET:     /* the graphics card has lost everything */
-            make_screen();
-            window_show_picture(true);
+        case SDL_EVENT_RENDER_DEVICE_RESET:
+            window_rebuild();
             break;
         case SDL_EVENT_QUIT:
             if (player_really_leaves())

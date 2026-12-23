@@ -279,10 +279,12 @@ static void choose_folder(void)
     SDL_free(folder);
 }
 
-/* If the player has just chosen another folder, nobody knows yet what is in it. */
+/* If the player has chosen another folder than the game has now, nobody knows yet what is in it. */
 static void choose_graphics(int graphics)
 {
-    if (SDL_strcmp(draft.folder, settings.folder) == 0 && !copy_has_graphics(graphics))
+    bool same_folder = !*draft.folder || SDL_strcmp(draft.folder, disk_copy()) == 0;
+
+    if (same_folder && !copy_has_graphics(graphics))
         problem = "Your copy of the game does\nnot have these graphics.";
     else
         draft.graphics = graphics;
@@ -393,6 +395,12 @@ static const Part *part_at(float x, float y)
     return NULL;
 }
 
+/* Whether settings_save can write it down */
+static bool has_name(SDL_Scancode key)
+{
+    return key != SDL_SCANCODE_UNKNOWN && SDL_GetScancodeFromName(SDL_GetScancodeName(key)) == key;
+}
+
 /* If the key does something else already, the two change places. */
 static void rebind(const SDL_KeyboardEvent *key)
 {
@@ -400,6 +408,8 @@ static void rebind(const SDL_KeyboardEvent *key)
 
     if (key->scancode >= SDL_SCANCODE_LCTRL && key->scancode <= SDL_SCANCODE_RGUI)
         return;                                 /* Ctrl, Shift and so on: there is more to come */
+    if (!has_name(key->scancode))
+        return;
     if (key->scancode != SDL_SCANCODE_ESCAPE && !(key->mod & SDL_KMOD_ALT)) {
         for (int i = 0; i < KEYS; i++)
             if (draft.keys[i].key == wanted.key && draft.keys[i].ctrl == wanted.ctrl)
@@ -507,6 +517,9 @@ void tabs_run(SDL_Window *in_window, SDL_Renderer *with)
             if (button_down && part && part->kind == below.kind && part->value == below.value)
                 use(&below);
             button_down = false;
+            break;
+        case SDL_EVENT_RENDER_DEVICE_RESET:
+            window_rebuild();
             break;
         case SDL_EVENT_QUIT:
             leaves = done = true;

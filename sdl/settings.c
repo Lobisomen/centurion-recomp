@@ -29,9 +29,11 @@ static int number_of_name(const char *const *names, const char *name, int otherw
     return otherwise;
 }
 
-static int in_steps(const char *value, int least, int most, int step)
+static int in_steps(const char *value, int least, int most, int step, int otherwise)
 {
-    return SDL_clamp((SDL_atoi(value) + step / 2) / step * step, least, most);
+    if (!SDL_isdigit(*value))
+        return otherwise;
+    return (SDL_clamp(SDL_atoi(value), least, most) + step / 2) / step * step;
 }
 
 static void read_key(Shortcut *shortcut, const char *value)
@@ -52,11 +54,11 @@ static void read_setting(const char *name, const char *value)
     else if (SDL_strcmp(name, "sound") == 0)
         settings.sound = number_of_name(sound_names, value, settings.sound);
     else if (SDL_strcmp(name, "volume") == 0)
-        settings.volume = in_steps(value, 0, 100, 10);
+        settings.volume = in_steps(value, 0, 100, 10, settings.volume);
     else if (SDL_strcmp(name, "display") == 0)
         settings.borderless = number_of_name(display_names, value, settings.borderless);
     else if (SDL_strcmp(name, "mouse_speed") == 0)
-        settings.mouse_speed = in_steps(value, SPEED_LEAST, SPEED_MOST, 20);
+        settings.mouse_speed = in_steps(value, SPEED_LEAST, SPEED_MOST, 20, settings.mouse_speed);
     else if (SDL_strcmp(name, "skip_copy_protection") == 0)
         settings.skip_question = number_of_name(yes_no, value, settings.skip_question);
     else if (SDL_strcmp(name, "autosave") == 0)
@@ -86,10 +88,13 @@ static char *path_of_file(void)
 
 void settings_load(void)
 {
-    char *path = path_of_file(), *text = path ? SDL_LoadFile(path, NULL) : NULL;
+    static const char MARK[] = "\xEF\xBB\xBF";    /* some editors begin a file with it, to say that it is UTF-8 */
+    char *path = path_of_file(), *text = path ? SDL_LoadFile(path, NULL) : NULL, *start = text;
 
     settings = settings_default;
-    for (char *line = text, *next; line && *line; line = next) {
+    if (text && SDL_strncmp(text, MARK, sizeof MARK - 1) == 0)
+        start += sizeof MARK - 1;
+    for (char *line = start, *next; line && *line; line = next) {
         char *value;
 
         next = line + strcspn(line, "\r\n");

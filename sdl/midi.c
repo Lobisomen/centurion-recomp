@@ -34,7 +34,8 @@ static void send_system_message(const uint8_t *bytes, int size)
 enum { CHANNELS = 16, CONTROL = 0xB0, VOLUME = 7, USUAL = 100, HIGHEST = 0x80 };
 
 static SDL_AtomicInt volume = { 100 };
-static int volume_sent = 100;
+static int volume_sent = USUAL;
+static int volume_waits;                        /* ticks until it can be sent again */
 static uint8_t wanted[CHANNELS] = { [0 ... CHANNELS - 1] = USUAL };
 
 static void send_channel_volume(int channel, int percent)
@@ -68,13 +69,19 @@ void midi_volume(int percent)
     SDL_SetAtomicInt(&volume, percent);
 }
 
+/* The driver resets the Roland before and after every song, which also brings back its usual volume. */
 static void send_message(const uint8_t *bytes, int size)
 {
-    enum { SYSTEM_MESSAGE = 0xF0 };
+    enum { SYSTEM_MESSAGE = 0xF0, ADDRESS = 5, RESET = 0x7F };
+    enum { BETWEEN_SETTINGS_AND_SONG = 38 };    /* see reset and wait_a_moment in drivers/roland.c */
 
-    if (bytes[0] == SYSTEM_MESSAGE)
+    if (bytes[0] == SYSTEM_MESSAGE) {
         send_system_message(bytes, size);
-    else if (!is_roland && (bytes[0] & 0xF0) == CONTROL && bytes[1] == VOLUME) {
+        if (size > ADDRESS && bytes[ADDRESS] == RESET) {
+            volume_sent = USUAL;
+            volume_waits = BETWEEN_SETTINGS_AND_SONG;
+        }
+    } else if (!is_roland && (bytes[0] & 0xF0) == CONTROL && bytes[1] == VOLUME) {
         wanted[bytes[0] % CHANNELS] = bytes[2];
         send_channel_volume(bytes[0] % CHANNELS, volume_sent);
     } else
@@ -91,7 +98,9 @@ static int SDLCALL keep_time(void *unused)
     while (!SDL_GetAtomicInt(&closing)) {
         SDL_LockMutex(midi_lock);
         midi_tick(send_message, is_roland, sound_driver_tick);
-        if (SDL_GetAtomicInt(&volume) != volume_sent)
+        if (volume_waits)
+            volume_waits--;
+        else if (SDL_GetAtomicInt(&volume) != volume_sent)
             send_volume(SDL_GetAtomicInt(&volume));
         SDL_UnlockMutex(midi_lock);
         next += TICK;

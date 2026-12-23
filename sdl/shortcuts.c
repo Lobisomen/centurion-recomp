@@ -18,10 +18,17 @@ static int find(const Shortcut *shortcuts, int count, const SDL_KeyboardEvent *e
     return -1;
 }
 
-static bool makes_a_letter(const SDL_KeyboardEvent *event)
+/* Whether typing a text needs this key: it makes a letter, or it is Enter or Backspace. */
+static bool is_for_typing(const SDL_KeyboardEvent *event)
 {
     SDL_Keycode code = SDL_GetKeyFromScancode(event->scancode, SDL_KMOD_NONE, false);
 
+    if (event->scancode == SDL_SCANCODE_RETURN || event->scancode == SDL_SCANCODE_KP_ENTER || event->scancode == SDL_SCANCODE_BACKSPACE)
+        return true;
+    if (event->scancode >= SDL_SCANCODE_KP_1 && event->scancode <= SDL_SCANCODE_KP_PERIOD)
+        return event->mod & SDL_KMOD_NUM;
+    if (event->scancode >= SDL_SCANCODE_KP_DIVIDE && event->scancode <= SDL_SCANCODE_KP_PLUS)
+        return true;
     return !(event->mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT)) && code >= ' ' && code < SDLK_DELETE;
 }
 
@@ -44,7 +51,7 @@ int shortcut_event(SDL_KeyboardEvent event)
     if (pressed == SDL_SCANCODE_RETURN && event.mod & SDL_KMOD_ALT)
         return KEY_BORDERLESS;
     action = find(settings.keys, KEYS, &event);
-    if (keyboard_is_for_text && (makes_a_letter(&event) || action == KEY_LEFT_CLICK || action == KEY_RIGHT_CLICK))
+    if (keyboard_is_for_text && (is_for_typing(&event) || action == KEY_LEFT_CLICK || action == KEY_RIGHT_CLICK))
         action = -1;                            /* a name is typed as on any other keyboard */
     else if (action >= KEYS_OF_GAME)
         return action;

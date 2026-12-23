@@ -27,11 +27,23 @@ static char *path_in(const char *folder, const char *name)
 static char *from_floppies;
 static char pictures_not_needed = 'E';          /* the first letter of their files, see game_files */
 
+static struct {
+    int count;
+    char **words;
+} given, all;                                   /* when the program was started; and with the settings */
+
 /* The same words as in options_read */
-static void look_at_words(int count, char *words[])
+static void want_graphics(int graphics)
 {
+    char **words;
+
+    settings.graphics = graphics;
+    if (all.words != given.words)
+        SDL_free(all.words);
+    all.count = given.count;
+    words = all.words = settings_words(&all.count, given.words);
     pictures_not_needed = 'E';
-    for (int i = 1; i < count; i++)
+    for (int i = 1; i < all.count; i++)
         if (SDL_strcmp(words[i], "e") == 0 || SDL_strcmp(words[i], "tandy") == 0)
             pictures_not_needed = 'M';
         else if (SDL_strcmp(words[i], "m") == 0 || SDL_strcmp(words[i], "v") == 0)
@@ -174,12 +186,13 @@ static bool chosen_folder_is_good(void)
 }
 
 /* What the player has chosen comes first. */
-static bool look_around(void)
+static bool look_around(const char *unused)
 {
     static const char *const ways[] = { "", "original", "..\\original", "..\\..\\original" };  /* from the program */
     const char *program = SDL_GetBasePath();
     bool good = chosen_folder_is_good();
 
+    (void)unused;
     for (size_t i = 0; program && !good && i < SDL_arraysize(ways); i++) {
         char *folder = path_in(program, ways[i]);
 
@@ -198,20 +211,26 @@ static bool look_around(void)
     return good;
 }
 
-bool copy_look(int count, char *words[])
+/* The settings may want pictures that the player's copy does not have. Then the game has those of VGA. */
+static bool is_good_for(bool (*is_good)(const char *folder), const char *folder)
 {
-    if (!from_floppies)
-        from_floppies = path_in(disk_home(), "floppies");
-    look_at_words(count, words);
-    return look_around();
+    const int wanted = settings.graphics;
+
+    if (is_good(folder))
+        return true;
+    if (wanted == GRAPHICS_VGA)
+        return false;
+    want_graphics(GRAPHICS_VGA);
+    if (is_good(folder))
+        return true;
+    want_graphics(wanted);
+    return false;
 }
 
 /* ---- With asking */
 
 static bool choice_is_good(const char *folder)
 {
-    if (!folder)
-        return false;
     if (!folder_is_good(folder))
         return images_are_good(folder);
     SDL_strlcpy(settings.folder, folder, sizeof settings.folder);
@@ -219,7 +238,7 @@ static bool choice_is_good(const char *folder)
     return true;
 }
 
-bool copy_ask(void)
+static bool ask(void)
 {
     bool good = false;
 
@@ -231,9 +250,23 @@ bool copy_ask(void)
         SDL_free(problem);
         problem = NULL;
         folder = folder_choose(ask_window);
-        good = choice_is_good(folder);
+        good = folder && is_good_for(choice_is_good, folder);
         SDL_free(folder);
     }
     ask_close();
     return true;
+}
+
+bool copy_find(int *count, char ***words)
+{
+    bool good;
+
+    from_floppies = path_in(disk_home(), "floppies");
+    given.count = *count;
+    given.words = *words;
+    want_graphics(settings.graphics);
+    good = is_good_for(look_around, NULL) || ask();
+    *count = all.count;
+    *words = all.words;
+    return good;
 }

@@ -28,31 +28,12 @@ _Noreturn void program_exit(int16_t code)
     exit(code);
 }
 
-/* The settings may want pictures that the player's copy does not have. Then the game has those of VGA. */
-static bool find_copy(int *count, char ***words)
-{
-    int own_count = *count;
-    char **own_words = *words;
-
-    *words = settings_words(count, own_words);
-    if (copy_look(*count, *words))
-        return true;
-    if (settings.graphics != GRAPHICS_VGA) {
-        settings.graphics = GRAPHICS_VGA;
-        *count = own_count;
-        *words = settings_words(count, own_words);
-        if (copy_look(*count, *words))
-            return true;
-    }
-    return copy_ask();
-}
-
 int main(int count, char *words[])
 {
     if (!instance_is_first())
         return EXIT_SUCCESS;
     settings_load();
-    if (!find_copy(&count, &words))
+    if (!copy_find(&count, &words))
         return EXIT_SUCCESS;
     if (!window_open()) {
         window_show_message("There is no window for the game.");

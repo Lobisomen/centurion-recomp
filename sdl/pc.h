@@ -67,8 +67,8 @@ const char *disk_copy(void);
 bool disk_has(const char *name);        /* whether this file is there */
 
 /* find.c */
-bool copy_look(int count, char *words[]);       /* for the player's copy of the game, without asking */
-bool copy_ask(void);                    /* where it is; false if the player gives up */
+bool copy_find(int *count, char ***words);      /* the player's copy of the game; false if the player gives up. This adds
+                                         * the settings to the words. */
 char *folder_choose(SDL_Window *window);        /* for SDL_free; NULL if the player has chosen none */
 bool folder_may_be_good(const char *folder);    /* the game or images of floppy disks are in it */
 bool copy_has_graphics(int graphics);
@@ -105,6 +105,7 @@ bool window_open(void);
 void window_handle_events(void);
 void window_show_picture(bool again);   /* `again` = even if it has not changed */
 void window_draw_behind(int wide, int high);    /* the picture of the game, darker, behind something else */
+void window_rebuild(void);              /* the graphics card has lost everything */
 void window_use_settings(void);
 void window_show_message(const char *text);
 void window_move_mouse(int x, int y);

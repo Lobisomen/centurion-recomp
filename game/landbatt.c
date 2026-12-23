@@ -15,7 +15,7 @@ void battle_unit_fight(uint16_t unit)
 {
     uint8_t square, front, courage, facing;
     uint8_t contents[2];
-    uint16_t other;
+    uint16_t other, panicked = 0;
     int16_t hostile, losses, left;
 
     if (battle_units[unit].strength && (battle_units[unit].kind == 1 || battle_units[unit].condition != 3) &&
@@ -37,9 +37,11 @@ void battle_unit_fight(uint16_t unit)
                         if (random_below(100) > courage) {
                             battle_units[other].condition = 3;
                             battle_unit_retreat(other);
+                            panicked = other;
                         }
                     }
-                    if (battle_units[other].action == 0 && battle_units[unit].condition < 3) {
+                    if (battle_units[other].action == 0 && battle_units[unit].condition < 3 &&
+                        !(bugs_are_fixed() && other == panicked)) {     /* it flees, so it does not turn to them */
                         facing = (battle_units[unit].facing + 2) & 3;
                         if (facing != battle_units[other].facing) {
                             battle_units[other].must_turn = -1;
