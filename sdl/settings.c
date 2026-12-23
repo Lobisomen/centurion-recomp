@@ -61,6 +61,8 @@ static void read_setting(const char *name, const char *value)
         settings.skip_question = number_of_name(yes_no, value, settings.skip_question);
     else if (SDL_strcmp(name, "autosave") == 0)
         settings.autosave = number_of_name(yes_no, value, settings.autosave);
+    else if (SDL_strcmp(name, "fix_original_bugs") == 0)
+        settings.fix_bugs = number_of_name(yes_no, value, settings.fix_bugs);
     for (int i = 0; i < KEYS; i++)
         if (SDL_strcmp(name, key_names[i]) == 0)
             read_key(&settings.keys[i], value);
@@ -147,6 +149,8 @@ void settings_save(void)
         add(&text, "skip_copy_protection", yes_no[settings.skip_question]);
     if (settings.autosave != first->autosave)
         add(&text, "autosave", yes_no[settings.autosave]);
+    if (settings.fix_bugs != first->fix_bugs)
+        add(&text, "fix_original_bugs", yes_no[settings.fix_bugs]);
     for (int i = 0; i < KEYS; i++)
         if (settings.keys[i].key != first->keys[i].key || settings.keys[i].ctrl != first->keys[i].ctrl) {
             char name[64];
@@ -194,6 +198,11 @@ void shortcut_name(Shortcut shortcut, char *name, size_t size)
     else if (!*key)
         key = SDL_GetScancodeName(shortcut.key);
     SDL_snprintf(name, size, "%s%s", shortcut.ctrl ? CTRL : "", key);
+}
+
+bool bugs_are_fixed(void)
+{
+    return settings.fix_bugs;
 }
 
 bool autosave_is_on(void)

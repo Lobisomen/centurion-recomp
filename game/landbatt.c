@@ -1,8 +1,16 @@
 #include "game.h"
 
+static bool fears_elephants(uint16_t elephants, uint16_t other)
+{
+    if (bugs_are_fixed())
+        return battle_units[other].kind != 3 && battle_fears_elephants[battle_units[other].side];
+    return battle_fears_elephants[battle_units[elephants].side];
+}
+
 /* 2:b110 - A unit attacks every opponent right in front of it. Elephants trample their own side as
  * well, even while they flee. Units that have never met elephants should panic. But the original
- * looks at the side of the elephants instead of the side they attack, so it never happens. */
+ * looks at the side of the elephants instead of the side they attack, so it never happens. With
+ * bugs_are_fixed it does, but not to a commander. */
 void battle_unit_fight(uint16_t unit)
 {
     uint8_t square, front, courage, facing;
@@ -24,7 +32,7 @@ void battle_unit_fight(uint16_t unit)
                     hostile = -1;
                 if (hostile) {
                     battle_unit_set_action(unit, 3);
-                    if (battle_units[unit].kind == 1 && battle_fears_elephants[battle_units[unit].side]) {
+                    if (battle_units[unit].kind == 1 && fears_elephants(unit, other)) {
                         courage = subtract_floored(battle_unit_morale(other), 25, 0);
                         if (random_below(100) > courage) {
                             battle_units[other].condition = 3;

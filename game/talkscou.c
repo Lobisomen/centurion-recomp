@@ -3,7 +3,8 @@
 /* 0:5fa6 - A legion meets the leader of a free province. In the end the player leaves, or there is
  * a battle, or the province becomes an ally. Returns whether it belongs to Rome then. Original
  * quirk: a victory does not change `agreed_level`. If Rome loses an ally and then conquers it, the
- * old agreement still counts: more tribute than that costs reputation every turn. */
+ * old agreement still counts: more tribute than that costs reputation every turn. With bugs_are_fixed,
+ * a conquered province has no agreement, like all of them at the start. */
 int16_t talks_hold(uint8_t province, uint8_t legion)
 {
     ArchiveItem texts;
@@ -27,6 +28,8 @@ int16_t talks_hold(uint8_t province, uint8_t legion)
             provinces[province].status = 1;
             provinces[province].status_turns = 0;
             provinces[province].tribute_level = usual_tribute;
+            if (bugs_are_fixed())
+                provinces[province].agreed_level = TRIBUTE_LEVEL_MOST;
             fleets_disband_foreign(province);
         }
         return joined;
@@ -174,6 +177,8 @@ int16_t talks_hold(uint8_t province, uint8_t legion)
                     provinces[province].status = 1;
                     provinces[province].status_turns = 0;
                     provinces[province].tribute_level = usual_tribute;
+                    if (bugs_are_fixed())
+                        provinces[province].agreed_level = TRIBUTE_LEVEL_MOST;
                 }
             }
         }

@@ -2,7 +2,7 @@
 
 /* 2:b613 - Give a unit the order to go for its nearest opponent: half of the way, first along the
  * longer side. If its own men are in the way it starts with the other side. The original forgets
- * that distances can be negative, so it often starts with the shorter side. */
+ * that distances can be negative, so it often starts with the shorter side, unless bugs_are_fixed. */
 void battle_unit_charge(uint16_t unit)
 {
     uint8_t first, second, half_rows, half_columns, row_facing, column_facing;
@@ -35,7 +35,7 @@ void battle_unit_charge(uint16_t unit)
             column_facing = 3;
         first = row_facing << 6 | half_rows;
         second = half_columns | column_facing << 6;
-        if (columns > rows) {
+        if (bugs_are_fixed() ? absolute(columns) > absolute(rows) : columns > rows) {
             first ^= second;
             second ^= first;
             first ^= second;

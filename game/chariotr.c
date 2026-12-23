@@ -152,9 +152,10 @@ int16_t chariot_move_left(uint16_t chariot)
 
 /* 4:b8ec - The driver of a chariot hits whoever is touching it in one of the areas on its sides.
  * The other driver gets tired, or his wheels are damaged if nothing else is within reach. The
- * original also wants to slow the other chariot down by up to 9 and note the time. But it forgets
- * to take CONTACT_BODY off the number and changes memory behind the two tables instead. Only one of
- * those changes matters here: the time ends up in chariot_contacts. */
+ * original also wants to make the other chariot faster by up to 9, as if its horses had felt the whip,
+ * and note the time. But it forgets to take CONTACT_BODY off the number and changes memory behind the
+ * two tables instead. Only one of those changes matters here: the time ends up in chariot_contacts.
+ * bugs_are_fixed does not change this, because a hit would then help the other one. */
 void chariot_hit(uint16_t chariot, uint16_t area)
 {
     uint8_t first, second, hit;

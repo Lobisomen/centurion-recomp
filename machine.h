@@ -46,6 +46,7 @@ bool bios_key(uint8_t *character, uint8_t *number);     /* the next key; false i
 void keyboard_for_text(bool on);        /* whether the player types a text now, so that every key is what is printed on it */
 bool autosave_is_on(void);              /* whether the game is saved every turn */
 bool file_replace(const char *name, const void *content, uint16_t size);     /* the old file stays if that fails */
+bool bugs_are_fixed(void);               /* whether the player wants the game without the mistakes that the original has */
 bool question_is_skipped(void);         /* whether the player wants to do without the question from the manual */
 
 /* ---- The mouse driver: interrupt 33, functions 0 and 3 to 8. Those that return a number give the buttons which are

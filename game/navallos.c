@@ -108,19 +108,22 @@ void long_shot_fly(uint16_t ship)
 /* 5:cdc0 - Damage when the ships collide: more for a fast and a large ship, half as much from
  * straight ahead or behind. If they meet head-on, both are damaged. Returns a flag for each ship
  * that has rammed the other, 1 << ship. Slow ships can do less than no damage. The original does
- * not expect that: the number repairs the other ship, or, if it was to be halved, sinks it. */
+ * not expect that: the number repairs the other ship, or, if it was to be halved, sinks it. With
+ * bugs_are_fixed, such a ship does no damage. */
 uint16_t ships_ram(void)
 {
     uint16_t other, result;
     int8_t angle;
     uint8_t damage, row;
+    int16_t planned;
 
     result = 0;
     if (ships_touch()) {
         angle = ship_heading[ramming_ship] - ship_heading[other = ramming_ship ^ 1];
         angle = absolute(angle);
         row = ramming_ship == 1 ? difficulty[3] : 2;
-        damage = random_below(16) + ship_hit_chance[row][ship_type[ramming_ship]] * ship_speed_setting[ramming_ship] - 8;
+        planned = random_below(16) + ship_hit_chance[row][ship_type[ramming_ship]] * ship_speed_setting[ramming_ship] - 8;
+        damage = planned < 0 && bugs_are_fixed() ? 0 : planned;
         if (angle <= 2 || angle >= 14)
             damage >>= 1;
         ship_condition[other] -= damage;

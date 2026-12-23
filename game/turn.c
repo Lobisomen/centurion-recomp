@@ -147,6 +147,8 @@ void province_check_rebellion(uint16_t province)
                 if (land_battle_run(province, n, 0xff)) {
                     provinces[province].status = 1;
                     provinces[province].was_lost = 0;
+                    if (bugs_are_fixed())       /* see talks_hold */
+                        provinces[province].agreed_level = TRIBUTE_LEVEL_MOST;
                     if (province > 5)
                         prestige_change(5);
                     else if (province == 2)

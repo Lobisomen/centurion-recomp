@@ -4,7 +4,8 @@
  * the player does not have enough talents, or gives up. After giving up at the second choice, the
  * first gladiator is available again, but the talents for the training are lost. If there are
  * fewer than 6 gladiators, the original leaves the other places of the list the way they are in
- * memory. Here they belong to the first gladiator. */
+ * memory. Here they belong to the first gladiator. With bugs_are_fixed, the talents come back, and
+ * so do gladiators that have been lost in arena_choose_gladiator earlier. */
 int16_t arena_choose_fighters(void)
 {
     uint8_t candidates[6] = { 0 };
@@ -15,6 +16,10 @@ int16_t arena_choose_fighters(void)
         return 0;
     }
     talents = treasury;
+    if (bugs_are_fixed())
+        for (gladiator = 0; gladiator < 10; gladiator++)
+            if (gladiators[gladiator].status == 1)
+                gladiators[gladiator].status = 0;
     arena_draw_hall();
     for (place = 0; place < 6; place++) {
         gladiator = start = random_below(10);
@@ -51,6 +56,8 @@ int16_t arena_choose_fighters(void)
     opponent_gladiator = arena_choose_gladiator(candidates);
     if (opponent_gladiator == 0xff) {
         cursor_hide();
+        if (bugs_are_fixed())
+            treasury = talents;
         gladiators[player_gladiator].status = 0;
         arena_release_candidates(candidates);
         return 0;
@@ -62,7 +69,7 @@ int16_t arena_choose_fighters(void)
 
 /* 3:b50a - Let the player choose one of the candidates and pay for the training. Returns the number
  * of the gladiator, or NO_GLADIATOR if the player gives up. In that case the gladiator stays marked
- * as chosen, as in the original, and is never offered again. */
+ * as chosen, as in the original, and is never offered again, unless bugs_are_fixed. */
 uint8_t arena_choose_gladiator(uint8_t candidates[6])
 {
     char texts[4][25];
@@ -127,6 +134,8 @@ uint8_t arena_choose_gladiator(uint8_t candidates[6])
             break;
         case 0xff:
             done = -1;
+            if (bugs_are_fixed())
+                gladiators[gladiator].status = 0;
             gladiator = 0xff;
             break;
         }

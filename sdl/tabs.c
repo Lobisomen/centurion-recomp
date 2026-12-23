@@ -14,7 +14,7 @@ typedef enum { GENERAL, CONTROLS, EXTRAS, TABS, REBIND = TABS } Page;
 static const char *const tab_names[TABS] = { "General", "Controls", "Extras" };
 
 /* What can be clicked */
-typedef enum { A_TAB, A_GRAPHICS, A_SOUND, A_VOLUME, A_DISPLAY, A_FOLDER, A_SPEED, A_REBIND, A_SKIP, A_SAVE, A_KEY, A_DEFAULTS, AN_OK,
+typedef enum { A_TAB, A_GRAPHICS, A_SOUND, A_VOLUME, A_DISPLAY, A_FOLDER, A_SPEED, A_REBIND, A_SKIP, A_SAVE, A_FIX, A_KEY, A_DEFAULTS, AN_OK,
                A_CANCEL } Kind;
 typedef struct {
     Kind kind;
@@ -185,6 +185,7 @@ static void draw_extras(void)
 {
     add_switch(A_SKIP, "Skip copy protection", draft.skip_question, FIRST_ROW);
     add_switch(A_SAVE, "Save automatically every turn", draft.autosave, FIRST_ROW + ROW);
+    add_switch(A_FIX, "Fix original bugs", draft.fix_bugs, FIRST_ROW + 2 * ROW);
     draw_note("With all of these off, the\ngame plays like the original.");
 }
 
@@ -344,6 +345,9 @@ static void use(const Part *part)
         break;
     case A_SAVE:
         draft.autosave = part->value;
+        break;
+    case A_FIX:
+        draft.fix_bugs = part->value;
         break;
     case A_KEY:
         waiting = part->value;
