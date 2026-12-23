@@ -89,6 +89,8 @@ You need:
 
 This creates `centurion.exe` in the same folder. You do not need the game's files to build it, only to play.
 
+The releases are built the same way, by GitHub itself, from the source in this repository.
+
 ## Folders
 
 | Folder | Contents |

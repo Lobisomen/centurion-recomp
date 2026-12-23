@@ -1,0 +1,52 @@
+# Builds centurion.exe on GitHub. A pushed tag such as v0.1.0-alpha also publishes it as a release; a name with a hyphen
+# becomes a pre-release. If there is a draft for that tag already, its text is kept.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      NAME: centurion-recomp-${{ github.ref_type == 'tag' && github.ref_name || 'test' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install GCC and SDL3
+        run: C:\msys64\usr\bin\bash.exe -lc "pacman -Sy --noconfirm --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-sdl3"
+
+      # The machine has another GCC too, without SDL3.
+      - name: Use this GCC
+        run: Add-Content $env:GITHUB_PATH 'C:\msys64\ucrt64\bin'
+
+      - name: Build
+        run: python tools\build.py
+
+      - name: Pack
+        run: Compress-Archive centurion.exe "$env:NAME.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}
+          path: centurion.exe
+
+      - name: Publish
+        if: github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -e
+          case "$TAG" in *-*) kind=true ;; *) kind=false ;; esac
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --draft --title "$TAG" --generate-notes
+          fi
+          gh release upload "$TAG" "$NAME.zip" --clobber
+          gh release edit "$TAG" --draft=false --prerelease=$kind
