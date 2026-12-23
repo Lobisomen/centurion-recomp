@@ -143,4 +143,4 @@ The code was written with the help of an AI, Claude by Anthropic.
 
 This is an unofficial project for preservation and study. It is not affiliated with Electronic Arts, Bits of Magic or anyone else who made or owns the game. *Centurion: Defender of Rome* and all of its parts belong to their respective owners.
 
-The game's own files, such as its program, graphics and music, are in neither the repository nor the releases. The icon and the title artwork were drawn for this project, modelled on the game's box. The source code does contain some of the game's short texts, because they are part of the original code.
+The repository and the releases contain no files from the game. The icon and the title artwork were drawn for this project, modelled on the game's box. The source code does contain some of the game's short texts, because they are part of the original code.
