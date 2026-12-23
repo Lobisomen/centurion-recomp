@@ -21,7 +21,7 @@ SDL_Window *ask_window;
 static SDL_Renderer *renderer;
 static SDL_Texture *officer, *title;
 
-static const char *const names[BUTTONS] = { "Browse...", "Quit" };
+static const char *const names[BUTTONS] = { "Choose folder...", "Quit" };
 static const int answers[BUTTONS] = { ANSWER_BROWSE, ANSWER_QUIT };
 
 /* ---- Drawing */
@@ -142,11 +142,11 @@ static void draw(const char *problem, int chosen)
         y = draw_lines(what, y, RED, false);
         y = draw_place(place + 1, y) + 4;
         SDL_free(what);
-        draw_lines("Browse to the folder of another copy, or of its floppy images. It has to be version 1.00B of 29 May 1990.",
+        draw_lines("Please choose another folder. The game must be version 1.00B, dated 29 May 1990.",
                    y, BLACK, false);
     } else {
-        y = draw_lines("To play, you need your own copy of the DOS game, version 1.00B of 29 May 1990.", y, BLACK, false) + 4;
-        draw_lines("Browse to the folder with its files, or with the image files (.img) of its floppy disks. Your copy stays as it is.",
+        y = draw_lines("To play, you need your own copy of the original DOS game (version 1.00B, dated 29 May 1990).", y, BLACK, false) + 4;
+        draw_lines("Choose the folder that contains the game's files or its floppy disk images. Nothing in it will be changed.",
                    y, BLACK, false);
     }
     for (int i = 0; i < BUTTONS; i++)

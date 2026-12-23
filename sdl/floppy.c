@@ -107,18 +107,18 @@ static bool file_copy(const Floppy *floppy, const char *name, const char *folder
 /* Copy what there is of the game; returns what is wrong, or NULL. */
 const char *floppy_copy(const char *image, const char *folder)
 {
-    const char *problem = "This is not an image of a floppy disk of the game";
+    const char *problem = "This is not one of the game's floppy disks";
     Floppy floppy;
     size_t size;
     uint8_t *program = floppy_open(image, &floppy) ? floppy_file(&floppy, "OVL0.OVL", &size) : NULL;
 
     if (program && !version_is_right(program, size))
-        problem = "This floppy disk has another version of the game";
+        problem = "This floppy disk is from a different version of the game";
     else if (program) {
-        problem = SDL_CreateDirectory(folder) ? NULL : "There is no place for the files of this floppy disk";
+        problem = SDL_CreateDirectory(folder) ? NULL : "The files from this floppy disk could not be saved";
         for (int i = 0; !problem && i < game_file_count; i++)
             if (!file_copy(&floppy, game_files[i], folder))
-                problem = "There is no place for the files of this floppy disk";
+                problem = "The files from this floppy disk could not be saved";
     }
     SDL_free(program);
     SDL_free(floppy.bytes);

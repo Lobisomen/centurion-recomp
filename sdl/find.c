@@ -10,7 +10,7 @@ static char *problem;
 static void problem_set(const char *what, const char *detail, const char *where)
 {
     SDL_free(problem);
-    if (SDL_asprintf(&problem, "%s%s:\n%s", what, detail, where) < 0)
+    if (SDL_asprintf(&problem, "%s%s\n%s", what, detail, where) < 0)
         problem = NULL;
 }
 
@@ -52,15 +52,15 @@ static bool folder_is_good(const char *folder)
 
     disk_use_copy(folder);
     if (!disk_has("OVL0.OVL"))
-        problem_set("There is no copy of the game in this folder", "", folder);
+        problem_set("The game was not found in this folder", "", folder);
     else if (!data_load())
-        problem_set("The copy of the game in this folder is another version, or it is damaged", "", folder);
+        problem_set("This is a different version of the game, or its files are damaged", "", folder);
     else if ((missing = missing_file()) == NULL)
         return true;
     else if (SDL_strcmp(folder, from_floppies) == 0)
-        problem_set("The other floppy disk of the game is needed too, for ", missing, folder);
+        problem_set("The game's other floppy disk is also needed. It contains ", missing, folder);
     else
-        problem_set("The copy of the game in this folder is not complete. This file is missing, ", missing, folder);
+        problem_set("The game in this folder is incomplete. Missing file: ", missing, folder);
     return false;
 }
 
