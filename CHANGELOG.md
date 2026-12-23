@@ -1,8 +1,16 @@
 # Changelog
 
-## Next version
+## v0.2.1-alpha
 
-- **Saves and settings** are now in `%APPDATA%\Centurion` instead of next to the program, so they are still there after an update. To keep those of v0.2.0-alpha, move the `saves` folder and `centurion.ini` there.
+This version keeps your saved games and settings in one place, so they are still there after an update.
+
+To play, download the zip file below, extract `centurion.exe` and run it. You need your own copy of the DOS game, version 1.00B, dated 29 May 1990.
+
+### Changed
+
+- **Saves and settings** are now in `%APPDATA%\Centurion` instead of next to the program.
+
+If you have played an older version, start this one once and close it. Then move your `saves` folder and `centurion.ini` from the old program's folder to `%APPDATA%\Centurion`. To open that folder, paste this path into the address bar of File Explorer.
 
 ## v0.2.0-alpha
 

@@ -27,7 +27,7 @@ The folder you choose can contain either:
 
 Your copy must be **version 1.00B, dated 29 May 1990**. The port reads its tables and texts from that exact version and does not accept any other.
 
-Your copy is never modified. Saved games and settings are stored in `%APPDATA%\Centurion`, so they are still there after an update. To open that folder, paste this path into the address bar of File Explorer. Version v0.2.0-alpha still keeps them next to the program.
+Your copy is never modified. Saved games and settings are stored in `%APPDATA%\Centurion`, so they are still there after an update. To open that folder, paste this path into the address bar of File Explorer. Up to v0.2.0-alpha, they were next to the program.
 
 Only one game can run at a time. Starting the program again brings the running game to the front.
 
