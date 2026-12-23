@@ -151,7 +151,7 @@ static void draw(const char *problem, int chosen)
                    y, BLACK, false);
     } else {
         y = draw_lines("To play, you need your own copy of the original DOS game (version 1.00B, dated 29 May 1990).", y, BLACK, false) + 4;
-        draw_lines("Choose the folder with your game files or floppy disk images. Your files will not be changed.",
+        draw_lines("Choose the folder with your game files or floppy disk images. Your files won't be modified.",
                    y, BLACK, false);
     }
     for (int i = 0; i < BUTTONS; i++)
