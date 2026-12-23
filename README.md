@@ -1,6 +1,6 @@
 # Centurion: Defender of Rome for Windows
 
-A native Windows port of *Centurion: Defender of Rome*, the 1990 strategy game for DOS by Bits of Magic and Electronic Arts. It runs without DOSBox and plays like the original.
+A native Windows port of *Centurion: Defender of Rome*, the 1990 strategy game for DOS by Kellyn Beck and Bits of Magic, published by Electronic Arts. It runs without DOSBox and plays like the original.
 
 The port is based on my [matching decompilation](https://github.com/Lobisomen/centurion-decomp), a reconstruction of the source code that builds into the original game, byte for byte. Here, that source is converted to modern C, and [SDL3](https://www.libsdl.org/) handles the window, input and sound.
 
@@ -39,7 +39,7 @@ F1 opens the settings, and the game waits until you close them.
 
 | Tab | Settings |
 |---|---|
-| General | Graphics, sound, volume, windowed or borderless, and the folder with your copy of the game |
+| General | Graphics, sound, volume, windowed or borderless, and the folder with your copy of the game. Changes to the graphics, sound and folder apply after a restart |
 | Controls | Mouse speed and keys |
 | Extras | Things that the original did not have. With all of them off, the game plays like the original |
 
@@ -93,7 +93,7 @@ The original's command-line options still work, and you can combine them. They c
 
 ## Status
 
-The game is playable from start to finish.
+The game is playable from start to finish. The releases are still called alpha, because so far mostly scripts have tested them.
 
 | Check | Result |
 |---|---|
@@ -107,7 +107,7 @@ The game is playable from start to finish.
 
 So far, it has only been tested on one PC, with 64-bit Windows 10. If you run into a problem, please open an issue. Tell me what you were doing, what happened and which options you used.
 
-A few things differ from the original on purpose, such as places where it could freeze, and the extras in the settings.
+A few things differ from the original on purpose, such as places where it could crash or freeze, and the extras in the settings.
 
 ## Building
 
@@ -147,12 +147,12 @@ The releases are built the same way, by GitHub itself, from the source in this r
 
 ## How it was made
 
-All of the game's code comes from [centurion-decomp](https://github.com/Lobisomen/centurion-decomp), which was worked out from a single copy of the game. No leaked source code, source ports or other decompilations were used. The sound chip emulation was written for this port: it is based on documentation and measurements, not on the code of existing emulators.
+The game's code is based on [centurion-decomp](https://github.com/Lobisomen/centurion-decomp), which was worked out from a single copy of the game. No leaked source code, source ports or other decompilations were used. The sound chip emulation was written for this port: it is based on documentation and measurements, not on the code of existing emulators.
 
 The code was written with the help of an AI, Claude by Anthropic.
 
 ## Legal
 
-This is an unofficial project for preservation and study. It is not affiliated with Electronic Arts, Bits of Magic or anyone else who made or owns the game. *Centurion: Defender of Rome* and all of its parts belong to their respective owners.
+This is an unofficial project for preservation and study. It is not affiliated with Electronic Arts, Bits of Magic, Kellyn Beck or anyone else who made or owns the game. *Centurion: Defender of Rome* and all of its parts belong to their respective owners.
 
-The repository and the releases contain no files from the game. The icon and the title artwork were drawn for this project, modelled on the game's box. The source code does contain some of the game's short texts, because they are part of the original code.
+The repository and the releases contain no files from the game. The icon and the title artwork were drawn for this project, modelled on the game's box. The source code does contain some of the game's texts, because they are part of the original code.
