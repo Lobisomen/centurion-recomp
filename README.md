@@ -147,7 +147,7 @@ The releases are built the same way, by GitHub itself, from the source in this r
 
 ## How it was made
 
-All of the game's code comes from [centurion-decomp](https://github.com/Lobisomen/centurion-decomp), which was worked out from a single copy of the game. No leaked source code, source ports or other decompilations were used. The sound chip emulation is from the port as well: it is based on documentation and measurements, not on the code of existing emulators.
+All of the game's code comes from [centurion-decomp](https://github.com/Lobisomen/centurion-decomp), which was worked out from a single copy of the game. No leaked source code, source ports or other decompilations were used. The sound chip emulation was written for this port: it is based on documentation and measurements, not on the code of existing emulators.
 
 The code was written with the help of an AI, Claude by Anthropic.
 
