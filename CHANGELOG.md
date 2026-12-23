@@ -1,5 +1,9 @@
 # Changelog
 
+## Next version
+
+- **Saves and settings** are now in `%APPDATA%\Centurion` instead of next to the program, so they are still there after an update. To keep those of v0.2.0-alpha, move the `saves` folder and `centurion.ini` there.
+
 ## v0.2.0-alpha
 
 This version adds a settings window, an autosave and optional fixes for bugs in the original game.

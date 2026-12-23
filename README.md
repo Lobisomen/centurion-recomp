@@ -27,7 +27,7 @@ The folder you choose can contain either:
 
 Your copy must be **version 1.00B, dated 29 May 1990**. The port reads its tables and texts from that exact version and does not accept any other.
 
-Your copy is never modified. Saved games are stored in a `saves` folder next to the program, or in `%APPDATA%\Centurion` if Windows does not allow writing there.
+Your copy is never modified. Saved games and settings are stored in `%APPDATA%\Centurion`, so they are still there after an update. To open that folder, paste this path into the address bar of File Explorer. Version v0.2.0-alpha still keeps them next to the program.
 
 Only one game can run at a time. Starting the program again brings the running game to the front.
 
@@ -60,8 +60,6 @@ F1 opens the settings, and the game waits until you close them.
 - Units that charge the nearest enemy no longer set off in the wrong direction.
 
 The [changelog](CHANGELOG.md) describes them in more detail. It also lists the crashes and freezes of the original, which are always fixed.
-
-The settings are stored in `centurion.ini`, next to the `saves` folder.
 
 ### Keys
 

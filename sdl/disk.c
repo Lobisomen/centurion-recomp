@@ -44,26 +44,17 @@ static bool is_in(const char *folder, const char *name)
 
 /* ---- The folders */
 
-/* Everything that the program writes goes into the folder where it is itself, or, if that is protected, into one of the
- * player's account. The only sure way to find out is to try it; the number is for several programs at the same time. */
+/* Everything that the program writes goes into a folder of the player's account, %APPDATA%\Centurion. So a new version of the
+ * program finds it too, wherever that is. */
 const char *disk_home(void)
 {
     static const char *home;
-    const char *program = SDL_GetBasePath();
-    char *test = NULL;
 
-    if (home)
-        return home;
-    if (program && SDL_asprintf(&test, "%scenturion%llu.tmp", program, (unsigned long long)SDL_GetCurrentThreadID()) > 0
-        && SDL_SaveFile(test, "", 0)) {
-        SDL_RemovePath(test);
-        home = program;
-    } else
-        home = SDL_GetPrefPath(NULL, "Centurion");
-    SDL_free(test);
     if (!home)
-        home = "";
-    return home;
+        home = SDL_GetPrefPath(NULL, "Centurion");
+    if (!home)
+        home = SDL_GetBasePath();
+    return home ? home : "";
 }
 
 void disk_use_copy(const char *folder)
