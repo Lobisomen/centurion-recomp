@@ -2,7 +2,7 @@
 
 A native Windows port of *Centurion: Defender of Rome*, the 1990 strategy game for DOS by Bits of Magic and Electronic Arts. It runs without DOSBox and plays like the original.
 
-The port is based on our decompilation, [centurion-decomp](https://github.com/Lobisomen/centurion-decomp), a reconstruction of the source code that builds into the original game, byte for byte. Here, that source is converted for modern compilers.
+The port is based on our decompilation, [centurion-decomp](https://github.com/Lobisomen/centurion-decomp), a reconstruction of the source code that builds into the original game, byte for byte. Here, that source is converted to modern C, and [SDL3](https://www.libsdl.org/) handles the window, input and sound.
 
 **The game itself is not included.** You need your own copy of the DOS version.
 
@@ -107,7 +107,7 @@ The releases are built the same way, by GitHub itself, from the source in this r
 
 All of the game's code comes from [centurion-decomp](https://github.com/Lobisomen/centurion-decomp), which was worked out from a single copy of the game. No leaked source code, source ports or other decompilations were used. The sound chip emulation is our own as well: it is based on documentation and measurements, not on the code of existing emulators.
 
-The code was written with the help of an AI, Claude by Anthropic. The program includes [SDL](https://www.libsdl.org/), which handles the window, input and sound.
+The code was written with the help of an AI, Claude by Anthropic.
 
 ## Legal
 
