@@ -105,7 +105,7 @@ The game is playable from start to finish.
 | A full campaign played by a person | Not done yet |
 | A real Roland MT-32 | Not tested |
 
-So far, it has only been tested on one PC, with 64-bit Windows 10. If you run into a problem, please open an issue. Tell us what you were doing, what happened and which options you used.
+So far, it has only been tested on one PC, with 64-bit Windows 10. If you run into a problem, please open an issue. Tell me what you were doing, what happened and which options you used.
 
 A few things differ from the original on purpose, such as places where it could freeze, and the extras in the settings.
 
@@ -147,7 +147,7 @@ The releases are built the same way, by GitHub itself, from the source in this r
 
 ## How it was made
 
-All of the game's code comes from [centurion-decomp](https://github.com/Lobisomen/centurion-decomp), which was worked out from a single copy of the game. No leaked source code, source ports or other decompilations were used. The sound chip emulation is our own as well: it is based on documentation and measurements, not on the code of existing emulators.
+All of the game's code comes from [centurion-decomp](https://github.com/Lobisomen/centurion-decomp), which was worked out from a single copy of the game. No leaked source code, source ports or other decompilations were used. The sound chip emulation is my own as well: it is based on documentation and measurements, not on the code of existing emulators.
 
 The code was written with the help of an AI, Claude by Anthropic.
 
