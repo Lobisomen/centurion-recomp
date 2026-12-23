@@ -1,6 +1,12 @@
 # Changelog
 
-## Next version
+## v0.2.3-alpha
+
+A small update that makes the mouse cursor move smoothly.
+
+To play, download the zip file below, extract `centurion.exe` and run it. You need your own copy of the DOS game, version 1.00B, dated 29 May 1990.
+
+If you have v0.2.1-alpha or later, just replace the old `centurion.exe`: your saves and settings stay where they are. If you come from an older version, see the notes of v0.2.1-alpha for how to move them.
 
 ### Added
 
