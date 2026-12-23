@@ -1,10 +1,26 @@
 #include "game.h"
 
+/* The names of some files are only right after this. */
+static void archive_names_unlock(void)
+{
+    uint16_t number, letter;
+
+    for (letter = 0; letter < (uint16_t)text_length(archive_key); letter++)
+        archive_key[letter] ^= 0x47;
+    for (number = 0; number < 7; number++)
+        for (letter = 0; letter < locked_name_lengths[number]; letter++)
+            locked_archive_names[number][letter] ^= archive_key[letter];
+    memset(archive_key, 0xea, (uint16_t)text_length(archive_key));
+    for (number = 0; number < 6; number++)
+        locked_archive_names[number][0] = graphics_display == 2 ? 'm' : 'e';
+}
+
 /* 1:b496 - Ask for the name of a random place from the printed manual. The player can answer three
  * times. Returns true after the right answer, and only then can the game find its files. If the
  * list of places cannot be loaded, the result is false as well. The original does not clear the
  * byte behind the longest answer that can be typed, 20 letters, which may then go on with whatever
- * is in memory there. Here it always ends. It is wrong either way, because no name is that long. */
+ * is in memory there. Here it always ends. It is wrong either way, because no name is that long.
+ * The port can also skip the question, as if the answer had been right. */
 int16_t manual_question_ask(void)
 {
     char text[66], name[22], answer[22];
@@ -13,8 +29,12 @@ int16_t manual_question_ask(void)
     Point place;
     int16_t right;
     ManualPlace *places;
-    uint16_t detail, kind, number, attempt, letter;
+    uint16_t detail, kind, number, attempt;
 
+    if (question_is_skipped()) {
+        archive_names_unlock();
+        return -1;
+    }
     right = 0;
     if (archive_open(3, &archive)) {
         if (archive_load("places.lzw", &archive, &list)) {
@@ -44,14 +64,7 @@ int16_t manual_question_ask(void)
                     text_to_upper(name);
                     if (strcmp(answer, name) == 0) {
                         right = -1;
-                        for (letter = 0; letter < (uint16_t)text_length(archive_key); letter++)
-                            archive_key[letter] ^= 0x47;
-                        for (attempt = 0; attempt < 7; attempt++)
-                            for (letter = 0; letter < locked_name_lengths[attempt]; letter++)
-                                locked_archive_names[attempt][letter] ^= archive_key[letter];
-                        memset(archive_key, 0xea, (uint16_t)text_length(archive_key));
-                        for (attempt = 0; attempt < 6; attempt++)
-                            locked_archive_names[attempt][0] = graphics_display == 2 ? 'm' : 'e';
+                        archive_names_unlock();
                         break;
                     }
                 }

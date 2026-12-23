@@ -1,0 +1,199 @@
+/* What the player has chosen. The file has one line for each setting that is not as it was at first: NAME=VALUE. */
+#include "pc.h"
+
+#include <string.h>
+
+const Settings settings_default = {
+    .volume = 100, .mouse_speed = SPEED_NORMAL, .skip_question = true,
+    .keys = { { SDL_SCANCODE_UP, false }, { SDL_SCANCODE_DOWN, false }, { SDL_SCANCODE_LEFT, false }, { SDL_SCANCODE_RIGHT, false },
+              { SDL_SCANCODE_SPACE, false }, { SDL_SCANCODE_RETURN, false }, { SDL_SCANCODE_S, true }, { SDL_SCANCODE_F11, false },
+              { SDL_SCANCODE_F1, false } }
+};
+Settings settings;
+
+static const char *const yes_no[] = { "no", "yes", NULL };
+static const char *const graphics_names[] = { "vga", "ega", "tandy", NULL };
+static const char *const sound_names[] = { "adlib", "roland", "tandy", "speaker", NULL };
+static const char *const display_names[] = { "windowed", "borderless", NULL };
+static const char *const key_names[KEYS] = { "key_up", "key_down", "key_left", "key_right", "key_left_click", "key_right_click",
+                                             "key_sound", "key_borderless", "key_settings" };
+static const char CTRL[] = "Ctrl+";
+
+/* ---- Reading. Whatever makes no sense is left out. */
+
+static int number_of_name(const char *const *names, const char *name, int otherwise)
+{
+    for (int i = 0; names[i]; i++)
+        if (SDL_strcasecmp(names[i], name) == 0)
+            return i;
+    return otherwise;
+}
+
+static int in_steps(const char *value, int least, int most, int step)
+{
+    return SDL_clamp((SDL_atoi(value) + step / 2) / step * step, least, most);
+}
+
+static void read_key(Shortcut *shortcut, const char *value)
+{
+    bool ctrl = SDL_strncasecmp(value, CTRL, sizeof CTRL - 1) == 0;
+    SDL_Scancode key = SDL_GetScancodeFromName(ctrl ? value + sizeof CTRL - 1 : value);
+
+    if (key != SDL_SCANCODE_UNKNOWN && key != SDL_SCANCODE_ESCAPE)
+        *shortcut = (Shortcut){ key, ctrl };
+}
+
+static void read_setting(const char *name, const char *value)
+{
+    if (SDL_strcmp(name, "folder") == 0 && SDL_strlen(value) < sizeof settings.folder)
+        SDL_strlcpy(settings.folder, value, sizeof settings.folder);
+    else if (SDL_strcmp(name, "graphics") == 0)
+        settings.graphics = number_of_name(graphics_names, value, settings.graphics);
+    else if (SDL_strcmp(name, "sound") == 0)
+        settings.sound = number_of_name(sound_names, value, settings.sound);
+    else if (SDL_strcmp(name, "volume") == 0)
+        settings.volume = in_steps(value, 0, 100, 10);
+    else if (SDL_strcmp(name, "display") == 0)
+        settings.borderless = number_of_name(display_names, value, settings.borderless);
+    else if (SDL_strcmp(name, "mouse_speed") == 0)
+        settings.mouse_speed = in_steps(value, SPEED_LEAST, SPEED_MOST, 20);
+    else if (SDL_strcmp(name, "skip_copy_protection") == 0)
+        settings.skip_question = number_of_name(yes_no, value, settings.skip_question);
+    for (int i = 0; i < KEYS; i++)
+        if (SDL_strcmp(name, key_names[i]) == 0)
+            read_key(&settings.keys[i], value);
+}
+
+static bool two_are_the_same(void)
+{
+    for (int i = 0; i < KEYS; i++)
+        for (int j = 0; j < i; j++)
+            if (settings.keys[i].key == settings.keys[j].key && settings.keys[i].ctrl == settings.keys[j].ctrl)
+                return true;
+    return false;
+}
+
+static char *path_of_file(void)
+{
+    char *path;
+
+    return SDL_asprintf(&path, "%scenturion.ini", disk_home()) < 0 ? NULL : path;
+}
+
+void settings_load(void)
+{
+    char *path = path_of_file(), *text = path ? SDL_LoadFile(path, NULL) : NULL;
+
+    settings = settings_default;
+    for (char *line = text, *next; line && *line; line = next) {
+        char *value;
+
+        next = line + strcspn(line, "\r\n");
+        if (*next)
+            *next++ = '\0';
+        value = SDL_strchr(line, '=');
+        if (value) {
+            *value = '\0';
+            read_setting(line, value + 1);
+        }
+    }
+    if (two_are_the_same())
+        SDL_memcpy(settings.keys, settings_default.keys, sizeof settings.keys);
+    SDL_free(text);
+    SDL_free(path);
+}
+
+/* ---- Writing */
+
+static void add(char **text, const char *name, const char *value)
+{
+    char *longer;
+
+    if (*text && SDL_asprintf(&longer, "%s%s=%s\n", *text, name, value) >= 0) {
+        SDL_free(*text);
+        *text = longer;
+    }
+}
+
+static void add_number(char **text, const char *name, int value)
+{
+    char digits[16];
+
+    SDL_snprintf(digits, sizeof digits, "%d", value);
+    add(text, name, digits);
+}
+
+/* If that does not work, the game has to be told again the next time. */
+void settings_save(void)
+{
+    const Settings *first = &settings_default;
+    char *path = path_of_file(), *text = SDL_strdup("");
+
+    if (*settings.folder)
+        add(&text, "folder", settings.folder);
+    if (settings.graphics != first->graphics)
+        add(&text, "graphics", graphics_names[settings.graphics]);
+    if (settings.sound != first->sound)
+        add(&text, "sound", sound_names[settings.sound]);
+    if (settings.volume != first->volume)
+        add_number(&text, "volume", settings.volume);
+    if (settings.borderless != first->borderless)
+        add(&text, "display", display_names[settings.borderless]);
+    if (settings.mouse_speed != first->mouse_speed)
+        add_number(&text, "mouse_speed", settings.mouse_speed);
+    if (settings.skip_question != first->skip_question)
+        add(&text, "skip_copy_protection", yes_no[settings.skip_question]);
+    for (int i = 0; i < KEYS; i++)
+        if (settings.keys[i].key != first->keys[i].key || settings.keys[i].ctrl != first->keys[i].ctrl) {
+            char name[64];
+
+            SDL_snprintf(name, sizeof name, "%s%s", settings.keys[i].ctrl ? CTRL : "", SDL_GetScancodeName(settings.keys[i].key));
+            add(&text, key_names[i], name);
+        }
+    if (path && text)
+        SDL_SaveFile(path, text, SDL_strlen(text));
+    SDL_free(text);
+    SDL_free(path);
+}
+
+/* ---- For others */
+
+/* The game reads such words from the left to the right, so those of the player count more. */
+char **settings_words(int *count, char *words[])
+{
+    static char *const graphics_words[GRAPHICS_KINDS] = { NULL, "e", "tandy" };
+    static char *const sound_words[SOUND_KINDS] = { NULL, "roland", "tn", "pc" };
+    char **all = SDL_calloc((size_t)*count + 3, sizeof *all);
+    int n = 0;
+
+    if (!all)
+        return words;
+    if (*count > 0)
+        all[n++] = words[0];
+    if (graphics_words[settings.graphics])
+        all[n++] = graphics_words[settings.graphics];
+    if (sound_words[settings.sound])
+        all[n++] = sound_words[settings.sound];
+    for (int i = 1; i < *count; i++)
+        all[n++] = words[i];
+    *count = n;
+    return all;
+}
+
+/* What is printed on the key of the player's own keyboard */
+void shortcut_name(Shortcut shortcut, char *name, size_t size)
+{
+    const char *key = SDL_GetKeyName(SDL_GetKeyFromScancode(shortcut.key, SDL_KMOD_NONE, false));
+
+    if (shortcut.key == SDL_SCANCODE_RETURN)
+        key = "Enter";
+    else if (!*key)
+        key = SDL_GetScancodeName(shortcut.key);
+    SDL_snprintf(name, size, "%s%s", shortcut.ctrl ? CTRL : "", key);
+}
+
+/* The converted game asks this before it shows its question. */
+bool question_is_skipped(void)
+{
+    return settings.skip_question;
+}

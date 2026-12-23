@@ -17,11 +17,31 @@ static bool make_screen(void)
     return screen && SDL_SetTextureScaleMode(screen, SDL_SCALEMODE_PIXELART);
 }
 
+/* Behind the settings. The game stands still, so its last picture is still in the texture. */
+void window_draw_behind(int wide, int high)
+{
+    float fits = SDL_min((float)wide / VIEW_WIDTH, (float)high / VIEW_HEIGHT);
+    SDL_FRect place = { .w = VIEW_WIDTH * fits, .h = VIEW_HEIGHT * fits };
+
+    place.x = ((float)wide - place.w) / 2;
+    place.y = ((float)high - place.h) / 2;
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
+    SDL_RenderClear(renderer);
+    SDL_SetTextureColorMod(screen, 0x60, 0x60, 0x60);
+    SDL_RenderTexture(renderer, screen, NULL, &place);
+    SDL_SetTextureColorMod(screen, 0xFF, 0xFF, 0xFF);
+}
+
 /* Returns whether there is something new to see */
 static bool draw(bool again)
 {
     const uint32_t *picture;
 
+    if (tabs_open) {
+        if (again)
+            tabs_draw();
+        return again;
+    }
     if (!monitor_picture(&picture) && !again)
         return false;
     SDL_UpdateTexture(screen, NULL, picture, SCREEN_COLUMNS * sizeof *picture);
@@ -49,12 +69,18 @@ void window_place(int x, int y, float *window_x, float *window_y)
                                   ((float)y + 0.5f) * VIEW_HEIGHT / SCREEN_ROWS, window_x, window_y);
 }
 
+/* If the mouse has a speed of its own, Windows only says how far it has moved, and its pointer stays in the window. */
+static bool own_speed(void)
+{
+    return SDL_GetWindowRelativeMouseMode(window);
+}
+
 /* Only while it is in this window: the player may be doing something else. */
 void window_move_mouse(int x, int y)
 {
     float window_x, window_y;
 
-    if (SDL_GetMouseFocus() == window && SDL_GetKeyboardFocus() == window) {
+    if (!own_speed() && SDL_GetMouseFocus() == window && SDL_GetKeyboardFocus() == window) {
         window_place(x, y, &window_x, &window_y);
         SDL_WarpMouseInWindow(window, window_x, window_y);
     }
@@ -63,6 +89,13 @@ void window_move_mouse(int x, int y)
 static void move(float view_x, float view_y)
 {
     mouse_moved(view_x * SCREEN_COLUMNS / VIEW_WIDTH, view_y * SCREEN_ROWS / VIEW_HEIGHT);
+}
+
+static void move_by(float view_x, float view_y)
+{
+    float speed = (float)settings.mouse_speed / SPEED_NORMAL;
+
+    mouse_moved_by(view_x * speed * SCREEN_COLUMNS / VIEW_WIDTH, view_y * speed * SCREEN_ROWS / VIEW_HEIGHT);
 }
 
 /* ---- Events */
@@ -81,9 +114,55 @@ static bool player_really_leaves(void)
     return answer == true;
 }
 
-static bool is_for_full_screen(const SDL_KeyboardEvent *key)
+static bool is_borderless(void)
 {
-    return key->scancode == SDL_SCANCODE_F11 || (key->scancode == SDL_SCANCODE_RETURN && key->mod & SDL_KMOD_ALT);
+    return SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN;
+}
+
+void window_use_settings(void)
+{
+    char key[64], title[sizeof TITLE + sizeof key + 20];
+
+    shortcut_name(settings.keys[KEY_SETTINGS], key, sizeof key);
+    SDL_snprintf(title, sizeof title, "%s - %s for settings", TITLE, key);
+    SDL_SetWindowTitle(window, title);
+    if (is_borderless() != settings.borderless)
+        SDL_SetWindowFullscreen(window, settings.borderless);
+    SDL_SetWindowRelativeMouseMode(window, settings.mouse_speed != SPEED_NORMAL);
+}
+
+/* The game does not notice that time passes. */
+static void ask_for_settings(void)
+{
+    float x, y;
+
+    shortcuts_let_go();
+    mouse_let_go();
+    settings.borderless = is_borderless();
+    SDL_SetWindowRelativeMouseMode(window, false);
+    SDL_ShowCursor();
+    tabs_run(window, renderer);
+    SDL_HideCursor();
+    SDL_SetRenderLogicalPresentation(renderer, VIEW_WIDTH, VIEW_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX);
+    window_use_settings();
+    window_show_picture(true);
+    if (!own_speed() && SDL_GetMouseFocus() == window) {
+        SDL_GetMouseState(&x, &y);
+        SDL_RenderCoordinatesFromWindow(renderer, x, y, &x, &y);
+        move(x, y);
+    }
+}
+
+static void handle_key(const SDL_KeyboardEvent *key)
+{
+    switch (shortcut_event(*key)) {
+    case KEY_BORDERLESS:
+        SDL_SetWindowFullscreen(window, !is_borderless());
+        break;
+    case KEY_SETTINGS:
+        ask_for_settings();
+        break;
+    }
 }
 
 void window_handle_events(void)
@@ -95,17 +174,18 @@ void window_handle_events(void)
         switch (event.type) {
         case SDL_EVENT_KEY_DOWN:
         case SDL_EVENT_KEY_UP:
-            if (!is_for_full_screen(&event.key))
-                keyboard_event(&event.key);
-            else if (event.key.down && !event.key.repeat)
-                SDL_SetWindowFullscreen(window, !(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN));
+            handle_key(&event.key);
             break;
         case SDL_EVENT_MOUSE_MOTION:
-            move(event.motion.x, event.motion.y);
+            if (own_speed())
+                move_by(event.motion.xrel, event.motion.yrel);
+            else
+                move(event.motion.x, event.motion.y);
             break;
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
         case SDL_EVENT_MOUSE_BUTTON_UP:
-            move(event.button.x, event.button.y);
+            if (!own_speed())
+                move(event.button.x, event.button.y);
             mouse_button_event(event.button.button, event.button.down);
             break;
         case SDL_EVENT_RENDER_DEVICE_RESET:     /* the graphics card has lost everything */
@@ -147,6 +227,10 @@ bool window_open(void)
         return false;
     SDL_SetWindowMinimumSize(window, WIDTH, HEIGHT);
     SDL_HideCursor();
+    if (!SDL_SetRenderLogicalPresentation(renderer, VIEW_WIDTH, VIEW_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX) || !make_screen())
+        return false;
     SDL_AddEventWatch(draw_at_once, NULL);
-    return SDL_SetRenderLogicalPresentation(renderer, VIEW_WIDTH, VIEW_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX) && make_screen();
+    SDL_SetHint(SDL_HINT_MOUSE_RELATIVE_SYSTEM_SCALE, "1");     /* 100% is as fast as everywhere else */
+    window_use_settings();
+    return true;
 }

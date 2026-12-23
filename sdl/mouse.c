@@ -28,6 +28,22 @@ void mouse_moved(float x, float y)
     go_to((int)SDL_floorf(x), (int)SDL_floorf(y));
 }
 
+/* For a mouse that has another speed than in Windows. What is less than a pixel counts the next time. */
+void mouse_moved_by(float x, float y)
+{
+    static float rest_x, rest_y;
+    float new_x = (float)place.x + rest_x + x, new_y = (float)place.y + rest_y + y;
+
+    go_to((int)SDL_floorf(new_x), (int)SDL_floorf(new_y));
+    rest_x = place.x == (int)SDL_floorf(new_x) ? new_x - SDL_floorf(new_x) : 0;
+    rest_y = place.y == (int)SDL_floorf(new_y) ? new_y - SDL_floorf(new_y) : 0;
+}
+
+void mouse_let_go(void)
+{
+    held = let_go = unseen = 0;
+}
+
 void mouse_button_event(uint8_t button, bool down)
 {
     int number = button == SDL_BUTTON_LEFT ? 0 : 1;

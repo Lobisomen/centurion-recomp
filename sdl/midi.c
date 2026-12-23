@@ -28,13 +28,56 @@ static void send_system_message(const uint8_t *bytes, int size)
         midiOutLongMsg(output, &header, sizeof header);
 }
 
+/* ---- The volume. A Roland has one for everything. Other instruments only have one for each channel, which the songs change
+ * too, so they get a part of what the song wants. */
+
+enum { CHANNELS = 16, CONTROL = 0xB0, VOLUME = 7, USUAL = 100, HIGHEST = 0x80 };
+
+static SDL_AtomicInt volume = { 100 };
+static int volume_sent = 100;
+static uint8_t wanted[CHANNELS] = { [0 ... CHANNELS - 1] = USUAL };
+
+static void send_channel_volume(int channel, int percent)
+{
+    midiOutShortMsg(output, (DWORD)(CONTROL | channel | VOLUME << 8 | wanted[channel] * percent / 100 << 16));
+}
+
+static void send_volume(int percent)
+{
+    /* "Write data" for a Roland MT-32: the address of its master volume, the value, and what makes the sum 0 */
+    static char to_roland[] = { (char)0xF0, 0x41, 0x10, 0x16, 0x12, 0x10, 0x00, 0x16, 0, 0, (char)0xF7 };
+    static MIDIHDR header = { .lpData = to_roland, .dwBufferLength = sizeof to_roland, .dwBytesRecorded = sizeof to_roland };
+
+    if (!is_roland)
+        for (int channel = 0; channel < CHANNELS; channel++)
+            send_channel_volume(channel, percent);
+    else {
+        if (midiOutUnprepareHeader(output, &header, sizeof header) == MIDIERR_STILLPLAYING)
+            return;                             /* the next tick tries it again */
+        header.dwFlags = 0;
+        to_roland[8] = (char)percent;
+        to_roland[9] = (char)((HIGHEST - (0x10 + 0x16 + percent) % HIGHEST) % HIGHEST);
+        if (midiOutPrepareHeader(output, &header, sizeof header) == MMSYSERR_NOERROR)
+            midiOutLongMsg(output, &header, sizeof header);
+    }
+    volume_sent = percent;
+}
+
+void midi_volume(int percent)
+{
+    SDL_SetAtomicInt(&volume, percent);
+}
+
 static void send_message(const uint8_t *bytes, int size)
 {
     enum { SYSTEM_MESSAGE = 0xF0 };
 
     if (bytes[0] == SYSTEM_MESSAGE)
         send_system_message(bytes, size);
-    else
+    else if (!is_roland && (bytes[0] & 0xF0) == CONTROL && bytes[1] == VOLUME) {
+        wanted[bytes[0] % CHANNELS] = bytes[2];
+        send_channel_volume(bytes[0] % CHANNELS, volume_sent);
+    } else
         midiOutShortMsg(output, (DWORD)(bytes[0] | bytes[1] << 8 | (size > 2 ? bytes[2] << 16 : 0)));
 }
 
@@ -48,6 +91,8 @@ static int SDLCALL keep_time(void *unused)
     while (!SDL_GetAtomicInt(&closing)) {
         SDL_LockMutex(midi_lock);
         midi_tick(send_message, is_roland, sound_driver_tick);
+        if (SDL_GetAtomicInt(&volume) != volume_sent)
+            send_volume(SDL_GetAtomicInt(&volume));
         SDL_UnlockMutex(midi_lock);
         next += TICK;
         now = SDL_GetTicksNS();
@@ -86,6 +131,7 @@ bool midi_open(void)
     is_roland = find_roland(&number) && open_output(number);
     if (!is_roland && !open_output(MIDI_MAPPER) && !open_output(0))
         return false;
+    midi_volume(settings.volume);
     midi_lock = SDL_CreateMutex();
     thread = SDL_CreateThread(keep_time, "music", NULL);
     return thread != NULL;

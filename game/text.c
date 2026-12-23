@@ -18,6 +18,7 @@ int16_t text_edit(char *text, Point *place, int16_t max_length, int16_t max_widt
     draw_color = COLOR_WHITE;
     draw_filled(end, place->y, block + end, bottom);
     length = text_length(text);
+    keyboard_for_text(true);
     for (;;) {
         key = key_wait();
         switch (key) {
@@ -45,8 +46,10 @@ int16_t text_edit(char *text, Point *place, int16_t max_length, int16_t max_widt
             draw_filled(end, place->y, block + end, bottom);
             break;
         case 13:
+            keyboard_for_text(false);
             return -1;
         case 27:
+            keyboard_for_text(false);
             return 0;
         }
     }

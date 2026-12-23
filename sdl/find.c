@@ -30,6 +30,7 @@ static char pictures_not_needed = 'E';          /* the first letter of their fil
 /* The same words as in options_read */
 static void look_at_words(int count, char *words[])
 {
+    pictures_not_needed = 'E';
     for (int i = 1; i < count; i++)
         if (SDL_strcmp(words[i], "e") == 0 || SDL_strcmp(words[i], "tandy") == 0)
             pictures_not_needed = 'M';
@@ -37,12 +38,17 @@ static void look_at_words(int count, char *words[])
             pictures_not_needed = 'E';
 }
 
-static const char *missing_file(void)
+static const char *missing_file(char not_needed)
 {
     for (int i = 0; i < game_file_count; i++)
-        if (game_files[i][0] != pictures_not_needed && !disk_has(game_files[i]))
+        if (game_files[i][0] != not_needed && !disk_has(game_files[i]))
             return game_files[i];
     return NULL;
+}
+
+bool copy_has_graphics(int graphics)
+{
+    return missing_file(graphics == GRAPHICS_VGA ? 'E' : 'M') == NULL;
 }
 
 /* If it is good, the game takes its files from there from now on. */
@@ -55,7 +61,7 @@ static bool folder_is_good(const char *folder)
         problem_set("The game was not found in this folder", "", folder);
     else if (!data_load())
         problem_set("This is a different version of the game, or its files are damaged", "", folder);
-    else if ((missing = missing_file()) == NULL)
+    else if ((missing = missing_file(pictures_not_needed)) == NULL)
         return true;
     else if (SDL_strcmp(folder, from_floppies) == 0)
         problem_set("The game's other floppy disk is also needed. It contains ", missing, folder);
@@ -64,68 +70,7 @@ static bool folder_is_good(const char *folder)
     return false;
 }
 
-/* ---- The folder that the player has chosen the last time */
-
-static const char SETTING[] = "folder=";
-
-static char *remembered_folder(void)            /* for SDL_free; NULL if there is none */
-{
-    char *path = path_in(disk_home(), "centurion.ini");
-    char *text = SDL_LoadFile(path, NULL);
-    char *found = text ? SDL_strstr(text, SETTING) : NULL;
-    char *folder = found ? found + sizeof SETTING - 1 : NULL;
-
-    if (folder)
-        folder[strcspn(folder, "\r\n")] = 0;
-    folder = folder && *folder ? SDL_strdup(folder) : NULL;
-    SDL_free(text);
-    SDL_free(path);
-    return folder;
-}
-
-/* If that does not work, the player is asked again the next time. */
-static void remember_folder(const char *folder)
-{
-    char *path = path_in(disk_home(), "centurion.ini");
-    char *text = NULL;
-
-    if (path && SDL_asprintf(&text, "%s%s\n", SETTING, folder) > 0)
-        SDL_SaveFile(path, text, SDL_strlen(text));
-    SDL_free(text);
-    SDL_free(path);
-}
-
-/* ---- Without asking */
-
-static bool look_around(void)
-{
-    static const char *const ways[] = { "", "original", "..\\original", "..\\..\\original" };  /* from the program */
-    const char *program = SDL_GetBasePath();
-    char *remembered = remembered_folder();
-    bool good = false;
-
-    for (size_t i = 0; program && !good && i < SDL_arraysize(ways); i++) {
-        char *folder = path_in(program, ways[i]);
-
-        disk_use_copy(folder);
-        good = disk_has("OVL0.OVL") && folder_is_good(folder);
-        SDL_free(folder);
-    }
-    if (!good) {
-        disk_use_copy(".");                     /* where the player was when starting the program */
-        good = disk_has("OVL0.OVL") && folder_is_good(".");
-    }
-    if (!good && remembered)
-        good = folder_is_good(remembered);
-    if (!good) {
-        disk_use_copy(from_floppies);
-        good = disk_has("OVL0.OVL") && folder_is_good(from_floppies);
-    }
-    SDL_free(remembered);
-    return good;
-}
-
-/* ---- Asking */
+/* ---- The window for choosing a folder */
 
 static struct {
     char *folder;                       /* NULL if the player has closed the window */
@@ -141,12 +86,16 @@ static void SDLCALL choice_made(void *nothing, const char *const *folders, int f
     SDL_SignalSemaphore(choice.made);
 }
 
-static void choose(void)
+char *folder_choose(SDL_Window *window)
 {
-    SDL_ShowOpenFolderDialog(choice_made, NULL, ask_window, NULL, false);
+    choice.folder = NULL;
+    choice.made = SDL_CreateSemaphore(0);
+    SDL_ShowOpenFolderDialog(choice_made, NULL, window, NULL, false);
     while (!SDL_WaitSemaphoreTimeout(choice.made, 50))
         SDL_PumpEvents();
+    SDL_DestroySemaphore(choice.made);
     SDL_FlushEvents(SDL_EVENT_KEY_DOWN, SDL_EVENT_MOUSE_WHEEL);         /* they were for that window */
+    return choice.folder;
 }
 
 static bool is_image(const char *name)
@@ -192,34 +141,99 @@ static bool images_are_good(const char *folder)
     return images.good && folder_is_good(from_floppies);
 }
 
-static bool choice_is_good(void)
+static SDL_EnumerationResult SDLCALL look_for_game(void *found, const char *folder, const char *name)
 {
-    if (!choice.folder)
+    (void)folder;
+    *(bool *)found |= is_image(name) || SDL_strcasecmp(name, "OVL0.OVL") == 0;
+    return *(bool *)found ? SDL_ENUM_SUCCESS : SDL_ENUM_CONTINUE;
+}
+
+/* While the game runs, nothing more can be found out, because that would load the other copy. */
+bool folder_may_be_good(const char *folder)
+{
+    bool found = false;
+
+    SDL_EnumerateDirectory(folder, look_for_game, &found);
+    return found;
+}
+
+/* ---- Without asking */
+
+/* The folder from the settings. If it has floppy disks, they are only needed once. */
+static bool chosen_folder_is_good(void)
+{
+    if (!*settings.folder)
         return false;
-    if (!folder_is_good(choice.folder))
-        return images_are_good(choice.folder);
-    remember_folder(choice.folder);
+    if (folder_is_good(settings.folder))
+        return true;
+    if (!images_are_good(settings.folder))
+        return false;
+    SDL_strlcpy(settings.folder, from_floppies, sizeof settings.folder);
+    settings_save();
     return true;
 }
 
-bool copy_find(int count, char *words[])
+/* What the player has chosen comes first. */
+static bool look_around(void)
 {
-    bool good;
+    static const char *const ways[] = { "", "original", "..\\original", "..\\..\\original" };  /* from the program */
+    const char *program = SDL_GetBasePath();
+    bool good = chosen_folder_is_good();
 
-    from_floppies = path_in(disk_home(), "floppies");
+    for (size_t i = 0; program && !good && i < SDL_arraysize(ways); i++) {
+        char *folder = path_in(program, ways[i]);
+
+        disk_use_copy(folder);
+        good = disk_has("OVL0.OVL") && folder_is_good(folder);
+        SDL_free(folder);
+    }
+    if (!good) {
+        disk_use_copy(".");                     /* where the player was when starting the program */
+        good = disk_has("OVL0.OVL") && folder_is_good(".");
+    }
+    if (!good) {
+        disk_use_copy(from_floppies);
+        good = disk_has("OVL0.OVL") && folder_is_good(from_floppies);
+    }
+    return good;
+}
+
+bool copy_look(int count, char *words[])
+{
+    if (!from_floppies)
+        from_floppies = path_in(disk_home(), "floppies");
     look_at_words(count, words);
-    good = look_around();
-    choice.made = SDL_CreateSemaphore(0);
+    return look_around();
+}
+
+/* ---- With asking */
+
+static bool choice_is_good(const char *folder)
+{
+    if (!folder)
+        return false;
+    if (!folder_is_good(folder))
+        return images_are_good(folder);
+    SDL_strlcpy(settings.folder, folder, sizeof settings.folder);
+    settings_save();
+    return true;
+}
+
+bool copy_ask(void)
+{
+    bool good = false;
+
     while (!good) {
+        char *folder;
+
         if (ask_player(problem) == ANSWER_QUIT)
             return false;
         SDL_free(problem);
         problem = NULL;
-        choose();
-        good = choice_is_good();
-        SDL_free(choice.folder);
+        folder = folder_choose(ask_window);
+        good = choice_is_good(folder);
+        SDL_free(folder);
     }
-    SDL_DestroySemaphore(choice.made);
     ask_close();
     return true;
 }

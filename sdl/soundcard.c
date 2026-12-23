@@ -20,6 +20,16 @@ static void SDLCALL more_sound(void *unused, SDL_AudioStream *stream, int bytes,
     }
 }
 
+/* The square makes ten steps that sound equally large. */
+void sound_volume(int percent)
+{
+    float part = (float)percent / 100;
+
+    if (card)
+        SDL_SetAudioStreamGain(card, part * part);
+    midi_volume(percent);
+}
+
 bool sound_card_open(void)
 {
     const SDL_AudioSpec form = { SDL_AUDIO_F32, 1, SOUND_RATE };
@@ -27,6 +37,7 @@ bool sound_card_open(void)
     if (!SDL_InitSubSystem(SDL_INIT_AUDIO))
         return false;
     card = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &form, more_sound, NULL);
+    sound_volume(settings.volume);
     return card && SDL_ResumeAudioStreamDevice(card);
 }
 

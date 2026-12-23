@@ -11,21 +11,67 @@ enum { SCREEN_COLUMNS = 320, SCREEN_ROWS = 200 };
 
 #define TITLE "Centurion: Defender of Rome"
 
+/* settings.c - what the player has chosen. It stays in centurion.ini, beside the program. */
+enum { GRAPHICS_VGA, GRAPHICS_EGA, GRAPHICS_TANDY, GRAPHICS_KINDS };
+enum { SOUND_ADLIB, SOUND_ROLAND, SOUND_TANDY, SOUND_SPEAKER, SOUND_KINDS };
+enum { KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_LEFT_CLICK, KEY_RIGHT_CLICK, KEY_SOUND, KEYS_OF_GAME,        /* the game has these */
+       KEY_BORDERLESS = KEYS_OF_GAME, KEY_SETTINGS, KEYS };
+enum { SPEED_NORMAL = 100, SPEED_LEAST = 20, SPEED_MOST = 200 };
+
+typedef struct {
+    SDL_Scancode key;
+    bool ctrl;                          /* only together with Ctrl */
+} Shortcut;
+
+typedef struct {
+    int graphics, sound;                /* from the next start on */
+    int volume, mouse_speed;            /* percent */
+    bool borderless, skip_question;
+    Shortcut keys[KEYS];
+    char folder[2048];                  /* the player's copy of the game; "" if nothing was chosen */
+} Settings;
+
+extern Settings settings;
+extern const Settings settings_default;
+void settings_load(void);
+void settings_save(void);
+char **settings_words(int *count, char *words[]);       /* the words behind the name of the program, with the settings first */
+void shortcut_name(Shortcut shortcut, char *name, size_t size);
+
+/* tabs.c - the window for the settings. While it is open, the game waits. */
+extern bool tabs_open;
+void tabs_run(SDL_Window *window, SDL_Renderer *renderer);
+void tabs_draw(void);
+
 /* display.c - the picture on the monitor, as 0x00RRGGBB. Returns whether it is another one than the last time. */
 bool monitor_picture(const uint32_t **picture);
 
 /* keyboard.c, mouse.c */
 void keyboard_event(const SDL_KeyboardEvent *event);
+extern bool keyboard_is_for_text;
+void mouse_moved_by(float x, float y);
+void mouse_let_go(void);
+
+/* shortcuts.c - what a key does with the settings of the player. Returns KEY_BORDERLESS or KEY_SETTINGS if it is for the
+ * program; the game gets all others. */
+int shortcut_event(SDL_KeyboardEvent event);
+void shortcuts_let_go(void);            /* the game does not hear any more what happens to the keys that are down */
+
 void mouse_moved(float x, float y);     /* in columns and rows of the screen */
 void mouse_button_event(uint8_t button, bool down);
 
 /* disk.c */
 const char *disk_home(void);            /* the folder for what the program writes; its name ends with \ */
 void disk_use_copy(const char *folder); /* where the files of the game are from now on */
+const char *disk_copy(void);
 bool disk_has(const char *name);        /* whether this file is there */
 
 /* find.c */
-bool copy_find(int count, char *words[]);       /* the player's copy of the game; false if the player gives up */
+bool copy_look(int count, char *words[]);       /* for the player's copy of the game, without asking */
+bool copy_ask(void);                    /* where it is; false if the player gives up */
+char *folder_choose(SDL_Window *window);        /* for SDL_free; NULL if the player has chosen none */
+bool folder_may_be_good(const char *folder);    /* the game or images of floppy disks are in it */
+bool copy_has_graphics(int graphics);
 
 /* instance.c. If the game is running already, this shows its window and returns false. */
 bool instance_is_first(void);
@@ -49,11 +95,17 @@ const char *floppy_copy(const char *image, const char *folder);
 /* midi.c */
 extern SDL_Mutex *midi_lock;            /* NULL if no MIDI output is in use */
 void midi_close(void);
+void midi_volume(int percent);
+
+/* soundcard.c */
+void sound_volume(int percent);
 
 /* window.c */
 bool window_open(void);
 void window_handle_events(void);
 void window_show_picture(bool again);   /* `again` = even if it has not changed */
+void window_draw_behind(int wide, int high);    /* the picture of the game, darker, behind something else */
+void window_use_settings(void);
 void window_show_message(const char *text);
 void window_move_mouse(int x, int y);
 void window_place(int x, int y, float *window_x, float *window_y);     /* where a pixel of the screen is */

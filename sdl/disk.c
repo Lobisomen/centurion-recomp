@@ -74,6 +74,11 @@ void disk_use_copy(const char *folder)
         folders[WRITTEN] = NULL;
 }
 
+const char *disk_copy(void)
+{
+    return folders[ORIGINAL] ? folders[ORIGINAL] : "";
+}
+
 bool disk_has(const char *name)
 {
     return is_in(folders[ORIGINAL], name);

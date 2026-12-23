@@ -5,9 +5,9 @@
 
 static BOOL CALLBACK find_window(HWND window, LPARAM found)
 {
-    char title[sizeof TITLE + 1], kind[16];
+    char title[100], kind[16];
 
-    if (!IsWindowVisible(window) || !GetWindowTextA(window, title, sizeof title) || SDL_strcmp(title, TITLE) != 0
+    if (!IsWindowVisible(window) || !GetWindowTextA(window, title, sizeof title) || SDL_strncmp(title, TITLE, sizeof TITLE - 1) != 0
         || !GetClassNameA(window, kind, sizeof kind) || SDL_strcmp(kind, "SDL_app") != 0)
         return TRUE;
     *(HWND *)found = window;

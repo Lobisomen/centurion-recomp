@@ -3,6 +3,13 @@
 #include "pc.h"
 #include "../game/game.h"
 
+bool keyboard_is_for_text;
+
+void keyboard_for_text(bool on)
+{
+    keyboard_is_for_text = on;
+}
+
 enum { RELEASED = 0x80, WITH_ALT = 0x50 };      /* added to the number of a key; the second one only to special keys */
 
 /* The keys of the first PC, in the order of their numbers: from 1 on */
