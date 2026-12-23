@@ -47,7 +47,7 @@ F1 opens the settings, and the game waits until you close them.
 |---|---|
 | ![The General tab](images/settings.png) | ![Choosing other keys](images/keys.png) |
 
-**Skip copy protection** is in Extras and is on at first. In 1990, the game started with a question about the map in its printed manual. Turn this off to get the question back. You have three tries to answer it.
+**Skip copy protection** is in Extras and is on at first. Turn it off to play with the original copy protection.
 
 **Save automatically every turn** is in Extras too, and is off at first. When it is on, the game is saved at the start of every turn. To go on from there, choose the last line, 0, in the game's list of saved games to load. There is one autosave, and each turn replaces it. Your own nine saves are never touched.
 
