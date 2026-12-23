@@ -1,5 +1,11 @@
 # Changelog
 
+## Next version
+
+### Added
+
+- **Smooth mouse cursor**, a new switch in Extras that is on at first. The cursor looks the same, but moves smoothly at the resolution of your screen, and follows the mouse without the delay it had. With the switch off, it moves as in the original.
+
 ## v0.2.2-alpha
 
 A small update with a clearer question when you close the window.

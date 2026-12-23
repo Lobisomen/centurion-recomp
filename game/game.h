@@ -1061,6 +1061,7 @@ void cursor_hide(void);
 void cursor_push(int16_t change);
 void cursor_pop(void);
 void cursor_set_shape(Sprite *shape);
+bool cursor_is_over_picture(void);
 
 /* dialog.c */
 void message_show(char *text);

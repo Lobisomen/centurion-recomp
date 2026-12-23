@@ -26,7 +26,7 @@ typedef struct {
 typedef struct {
     int graphics, sound;                /* from the next start on */
     int volume, mouse_speed;            /* percent */
-    bool borderless, skip_question, autosave, fix_bugs;
+    bool borderless, skip_question, autosave, fix_bugs, smooth_cursor;
     Shortcut keys[KEYS];
     char folder[2048];                  /* the player's copy of the game; "" if nothing was chosen */
 } Settings;
@@ -46,11 +46,17 @@ void tabs_draw(void);
 /* display.c - the picture on the monitor, as 0x00RRGGBB. Returns whether it is another one than the last time. */
 bool monitor_picture(const uint32_t **picture);
 
+/* The cursor of the game in the colors that the monitor shows, as 0xAARRGGBB, with one empty pixel around it. Returns
+ * false if it is too large. */
+enum { CURSOR_ROOM = 34 };
+bool monitor_cursor(uint32_t pixels[CURSOR_ROOM][CURSOR_ROOM]);
+
 /* keyboard.c, mouse.c */
 void keyboard_event(const SDL_KeyboardEvent *event);
 extern bool keyboard_is_for_text;
 void mouse_moved_by(float x, float y);
 void mouse_let_go(void);
+void mouse_cursor_place(float *x, float *y);    /* where the smooth cursor points to */
 
 /* shortcuts.c - what a key does with the settings of the player. Returns KEY_BORDERLESS or KEY_SETTINGS if it is for the
  * program; the game gets all others. */
@@ -104,6 +110,8 @@ void sound_volume(int percent);
 bool window_open(void);
 void window_handle_events(void);
 void window_show_picture(bool again);   /* `again` = even if it has not changed */
+bool window_show_cursor(void);          /* only the smooth cursor; false if it has not moved */
+uint64_t window_cursor_time(void);      /* how many nanoseconds there should be between two such calls */
 void window_draw_behind(int wide, int high);    /* the picture of the game, darker, behind something else */
 void window_rebuild(void);              /* the graphics card has lost everything */
 void window_use_settings(void);

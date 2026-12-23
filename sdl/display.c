@@ -159,3 +159,32 @@ bool monitor_picture(const uint32_t **picture)
     *picture = pixels[0];
     return any;
 }
+
+/* ---- The smooth cursor. Its pixels are as sprite_draw explains. */
+
+static uint32_t cursor_pixel(int column, int row)
+{
+    const uint8_t *bytes = cursor_shape->pixels + row * cursor_shape->row_bytes;
+    int plane_size = cursor_shape->height * cursor_shape->row_bytes, number = 0;
+
+    if (graphics_display == EGA) {
+        for (int plane = 0; plane <= PLANES; plane++)
+            number |= (bytes[plane * plane_size + column / 8] >> (~column & 7) & 1) << plane;
+        return number >> PLANES ? 0xFF000000 | colors[number & 15] : 0;
+    }
+    number = column % 2 ? bytes[column / 2] & 15 : bytes[column / 2] >> 4;
+    if (number == cursor_shape->transparent)
+        return 0;
+    return 0xFF000000 | colors[graphics_display == TANDY ? number : picture_palettes[cursor_shape->palette][number]];
+}
+
+bool monitor_cursor(uint32_t pixels[CURSOR_ROOM][CURSOR_ROOM])
+{
+    if (!cursor_shape || !cursor_shape->pixels || cursor_shape->width > CURSOR_ROOM - 2 || cursor_shape->height > CURSOR_ROOM - 2)
+        return false;
+    SDL_memset(pixels, 0, CURSOR_ROOM * sizeof *pixels);
+    for (int row = 0; row < cursor_shape->height; row++)
+        for (int column = 0; column < cursor_shape->width; column++)
+            pixels[row + 1][column + 1] = cursor_pixel(column, row);
+    return true;
+}

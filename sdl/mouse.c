@@ -8,35 +8,34 @@ struct clicks {                                 /* what the driver counts until 
     Point where;                                /* the last one */
 };
 
-static Point place;
+static float exact_x = SCREEN_COLUMNS / 2, exact_y = SCREEN_ROWS / 2;       /* in columns and rows of the screen */
+static Point place;                             /* the same in whole ones, which is all that the game knows */
 static int16_t first_column, last_column = SCREEN_COLUMNS - 1, first_row, last_row = SCREEN_ROWS - 1;
 static uint16_t held;                           /* one bit for each button */
 static uint16_t unseen, let_go;                 /* the same: the game has not looked since it was pressed; and since then */
 static uint64_t pressed_at;                     /* it was let go again. The time is in milliseconds. */
 static struct clicks presses[BUTTONS], releases[BUTTONS];
 
-static void go_to(int x, int y)
+static void go_to(float x, float y)
 {
-    place.x = (int16_t)SDL_clamp(x, first_column, last_column);
-    place.y = (int16_t)SDL_clamp(y, first_row, last_row);
+    const float ALMOST_ONE = 0.99f;
+
+    exact_x = SDL_clamp(x, (float)first_column, (float)last_column + ALMOST_ONE);
+    exact_y = SDL_clamp(y, (float)first_row, (float)last_row + ALMOST_ONE);
+    place = (Point){ (int16_t)SDL_floorf(exact_x), (int16_t)SDL_floorf(exact_y) };
 }
 
 /* ---- What the player does */
 
 void mouse_moved(float x, float y)
 {
-    go_to((int)SDL_floorf(x), (int)SDL_floorf(y));
+    go_to(x, y);
 }
 
-/* For a mouse that has another speed than in Windows. What is less than a pixel counts the next time. */
+/* For a mouse that has another speed than in Windows */
 void mouse_moved_by(float x, float y)
 {
-    static float rest_x, rest_y;
-    float new_x = (float)place.x + rest_x + x, new_y = (float)place.y + rest_y + y;
-
-    go_to((int)SDL_floorf(new_x), (int)SDL_floorf(new_y));
-    rest_x = place.x == (int)SDL_floorf(new_x) ? new_x - SDL_floorf(new_x) : 0;
-    rest_y = place.y == (int)SDL_floorf(new_y) ? new_y - SDL_floorf(new_y) : 0;
+    go_to(exact_x + x, exact_y + y);
 }
 
 void mouse_let_go(void)
@@ -65,12 +64,34 @@ void mouse_button_event(uint8_t button, bool down)
     clicks->where = place;
 }
 
+/* ---- The smooth cursor. As long as the game puts its cursor where it was told that the mouse is, the smooth one is where the
+ * mouse is now. That stays so if the game hides its cursor for a while, and shows it again at the old place before it looks where
+ * the mouse is. But the game can also put it somewhere else, for example with the keys. */
+
+static Point told = { -1, -1 }, cursor = { -1, -1 };       /* -1 = not yet */
+static bool follows = true;
+
+bool cursor_is_smooth(int16_t x, int16_t y)
+{
+    bool same_place = cursor.x < 0 || (x == cursor.x && y == cursor.y);
+
+    follows = (x == told.x && y == told.y) || (same_place && follows && told.x >= 0);
+    cursor = (Point){ x, y };
+    return settings.smooth_cursor;
+}
+
+void mouse_cursor_place(float *x, float *y)
+{
+    *x = follows ? exact_x : (float)cursor.x + 0.5f;
+    *y = follows ? exact_y : (float)cursor.y + 0.5f;
+}
+
 /* ---- What the game asks for */
 
 /* If the pointer had to go somewhere else, the mouse of the PC goes with it. */
 static void set(int x, int y)
 {
-    go_to(x, y);
+    go_to((float)x + 0.5f, (float)y + 0.5f);
     window_move_mouse(place.x, place.y);
 }
 
@@ -101,7 +122,7 @@ uint16_t mouse_driver_read(Point *position)
     answer = held;
     held &= ~let_go;
     let_go = unseen = 0;
-    *position = place;
+    *position = told = place;
     return answer;
 }
 
@@ -117,7 +138,7 @@ static uint16_t take(struct clicks *all, uint16_t button, uint16_t *count, Point
 
     let_time_pass();
     *count = clicks->count;
-    *position = clicks->where;
+    *position = told = clicks->where;
     clicks->count = 0;
     return held;
 }
@@ -136,7 +157,7 @@ static void keep_inside(void)
 {
     Point before = place;
 
-    go_to(place.x, place.y);
+    go_to(exact_x, exact_y);
     if (place.x != before.x || place.y != before.y)
         window_move_mouse(place.x, place.y);
 }

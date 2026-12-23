@@ -1,20 +1,42 @@
+/* In the port, the player can have a cursor that moves smoothly. The window draws it over the picture then, and here it is
+ * only noted where it is. */
 #include "game.h"
+
+static bool over_picture;               /* the visible cursor is such a one, so there is none in the picture */
+
+bool cursor_is_over_picture(void)
+{
+    return cursor_visible && over_picture;
+}
+
+static void draw(int16_t x, int16_t y)
+{
+    Point place = { x - cursor_shape->hotspot_x, y - cursor_shape->hotspot_y };
+
+    over_picture = cursor_is_smooth(x, y);
+    if (!over_picture) {
+        surface_grab(&draw_target, &place, &cursor_background);
+        sprite_draw(cursor_shape, x, y);
+    }
+}
+
+static void remove_from_picture(void)
+{
+    Point place = { cursor_position.x - cursor_shape->hotspot_x, cursor_position.y - cursor_shape->hotspot_y };
+
+    if (!over_picture)
+        surface_draw(&draw_target, &place, &cursor_background);
+}
 
 /* 0:1be4 - Let a visible pointer follow the mouse. */
 void cursor_move(int16_t x, int16_t y)
 {
-    Point old, place;
-
     if (cursor_visible && (cursor_visible == 0 || cursor_position.x != x || cursor_position.y != y)) {
-        old.x = cursor_position.x - cursor_shape->hotspot_x;
-        old.y = cursor_position.y - cursor_shape->hotspot_y;
-        place.x = x - cursor_shape->hotspot_x;
-        place.y = y - cursor_shape->hotspot_y;
-        retrace_wait();
+        if (!over_picture)
+            retrace_wait();
         if (cursor_visible)
-            surface_draw(&draw_target, &old, &cursor_background);
-        surface_grab(&draw_target, &place, &cursor_background);
-        sprite_draw(cursor_shape, x, y);
+            remove_from_picture();
+        draw(x, y);
         cursor_visible = -1;
         cursor_position.x = x;
         cursor_position.y = y;
@@ -40,13 +62,8 @@ int16_t cursor_reserve_background(void)
 /* 0:1ccc */
 void cursor_show(void)
 {
-    Point place;
-
     if (cursor_visible == 0) {
-        place.x = cursor_position.x - cursor_shape->hotspot_x;
-        place.y = cursor_position.y - cursor_shape->hotspot_y;
-        surface_grab(&draw_target, &place, &cursor_background);
-        sprite_draw(cursor_shape, cursor_position.x, cursor_position.y);
+        draw(cursor_position.x, cursor_position.y);
         cursor_visible = -1;
     }
 }
@@ -54,12 +71,8 @@ void cursor_show(void)
 /* 0:1d17 */
 void cursor_hide(void)
 {
-    Point place;
-
     if (cursor_visible) {
-        place.x = cursor_position.x - cursor_shape->hotspot_x;
-        place.y = cursor_position.y - cursor_shape->hotspot_y;
-        surface_draw(&draw_target, &place, &cursor_background);
+        remove_from_picture();
         cursor_visible = 0;
     }
 }
@@ -83,18 +96,13 @@ void cursor_push(int16_t change)
  * because it may have moved or something may have changed below it. */
 void cursor_pop(void)
 {
-    Point place;
-
     if (cursor_stack_count) {
         cursor_stack_count--;
         if (cursor_visible)
             cursor_hide();
         cursor_visible = (int8_t)cursor_stack[cursor_stack_count];
         if (cursor_visible) {
-            place.x = cursor_position.x - cursor_shape->hotspot_x;
-            place.y = cursor_position.y - cursor_shape->hotspot_y;
-            surface_grab(&draw_target, &place, &cursor_background);
-            sprite_draw(cursor_shape, cursor_position.x, cursor_position.y);
+            draw(cursor_position.x, cursor_position.y);
             cursor_visible = -1;
         }
     }

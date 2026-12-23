@@ -6,7 +6,7 @@
 static const uint64_t TICK = TIMER_TICK * SDL_NS_PER_SECOND / TIMER_CLOCK, PICTURE = SDL_NS_PER_SECOND / 70;     /* nanoseconds */
 
 static bool ticking;
-static uint64_t next_tick, next_look, next_picture;
+static uint64_t next_tick, next_look, next_picture, next_cursor;
 
 void timer_install(void)
 {
@@ -34,7 +34,7 @@ static uint32_t ticks_since_last_time(uint64_t now)
 }
 
 /* All that a waiting game can notice is a tick or something that the player does. If it asks very often without either,
- * the program sleeps until there is one. */
+ * the program sleeps until there is one, or until the smooth cursor can move again. */
 void let_time_pass(void)
 {
     enum { ENOUGH = 200 };
@@ -46,7 +46,9 @@ void let_time_pass(void)
         timer_interrupt(ticks);
         asked = 0;
     } else if (ticking && ++asked > ENOUGH) {
-        SDL_WaitEventTimeout(NULL, (int32_t)((next_tick - now) / SDL_NS_PER_MS) + 1);
+        uint64_t until = next_cursor > now ? SDL_min(next_tick, next_cursor) : next_tick;
+
+        SDL_WaitEventTimeout(NULL, (int32_t)((until - now) / SDL_NS_PER_MS) + 1);
         next_look = 0;
     }
     if (now >= next_look) {
@@ -56,7 +58,8 @@ void let_time_pass(void)
     if (now >= next_picture) {
         next_picture = now + PICTURE;
         window_show_picture(false);
-    }
+    } else if (now >= next_cursor && window_show_cursor())
+        next_cursor = now + window_cursor_time();
 }
 
 /* The game draws over the picture right after this, so what it has drawn until now is shown first. */

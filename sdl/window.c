@@ -8,10 +8,14 @@ enum { VIEW_WIDTH = 640, VIEW_HEIGHT = 480 };
 
 static SDL_Window *window;
 static SDL_Renderer *renderer;
-static SDL_Texture *screen;
+static SDL_Texture *screen, *cursor;
 
 static bool make_screen(void)
 {
+    SDL_DestroyTexture(cursor);
+    cursor = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, CURSOR_ROOM, CURSOR_ROOM);
+    SDL_SetTextureScaleMode(cursor, SDL_SCALEMODE_PIXELART);
+    SDL_SetTextureBlendMode(cursor, SDL_BLENDMODE_BLEND_PREMULTIPLIED);
     SDL_DestroyTexture(screen);
     screen = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING, SCREEN_COLUMNS, SCREEN_ROWS);
     return screen && SDL_SetTextureScaleMode(screen, SDL_SCALEMODE_PIXELART);
@@ -42,6 +46,87 @@ void window_draw_behind(int wide, int high)
     SDL_SetTextureColorMod(screen, 0xFF, 0xFF, 0xFF);
 }
 
+/* ---- The smooth cursor. It is as large as the one in the picture, but can be at every pixel of the window. */
+
+typedef struct {
+    bool seen;
+    float x, y;                                 /* its left upper corner */
+} CursorPlace;
+
+static CursorPlace cursor_drawn;
+
+static float to_pixel(float view, float start, float scale)
+{
+    return (SDL_roundf(start + view * scale) - start) / scale;
+}
+
+static CursorPlace cursor_now(void)
+{
+    CursorPlace now = { .seen = cursor_is_over_picture() };
+    SDL_FRect fits;
+
+    if (now.seen && SDL_GetRenderLogicalPresentationRect(renderer, &fits) && fits.w > 0) {
+        float scale = fits.w / VIEW_WIDTH;
+
+        mouse_cursor_place(&now.x, &now.y);
+        now.x = to_pixel((now.x - 0.5f - (float)cursor_shape->hotspot_x) * VIEW_WIDTH / SCREEN_COLUMNS, fits.x, scale);
+        now.y = to_pixel((now.y - 0.5f - (float)cursor_shape->hotspot_y) * VIEW_HEIGHT / SCREEN_ROWS, fits.y, scale);
+    }
+    return now;
+}
+
+static bool cursor_has_moved(void)
+{
+    CursorPlace now = cursor_now();
+
+    return now.seen != cursor_drawn.seen || now.x != cursor_drawn.x || now.y != cursor_drawn.y;
+}
+
+static void draw_cursor(void)
+{
+    const float WIDE = (float)VIEW_WIDTH / SCREEN_COLUMNS, HIGH = (float)VIEW_HEIGHT / SCREEN_ROWS;
+    uint32_t pixels[CURSOR_ROOM][CURSOR_ROOM];
+
+    cursor_drawn = cursor_now();
+    if (cursor_drawn.seen && monitor_cursor(pixels)) {
+        SDL_UpdateTexture(cursor, NULL, pixels, sizeof *pixels);
+        SDL_RenderTexture(renderer, cursor, NULL, &(SDL_FRect){ cursor_drawn.x - WIDE, cursor_drawn.y - HIGH,
+                                                                CURSOR_ROOM * WIDE, CURSOR_ROOM * HIGH });
+    }
+}
+
+static bool draw_screen(void)
+{
+    bool good;
+
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
+    SDL_RenderClear(renderer);
+    good = SDL_RenderTexture(renderer, screen, NULL, NULL);
+    draw_cursor();
+    return good;
+}
+
+/* The picture stays as it is until window_show_picture comes. */
+bool window_show_cursor(void)
+{
+    if (tabs_open || !cursor_has_moved())
+        return false;
+    draw_screen();
+    SDL_RenderPresent(renderer);
+    return true;
+}
+
+/* Twice as often as the monitor shows a picture, so that what it shows is never old. */
+uint64_t window_cursor_time(void)
+{
+    const SDL_DisplayMode *mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window));
+    float pictures = mode && mode->refresh_rate > 0 ? mode->refresh_rate : 60;
+
+    return (uint64_t)(SDL_NS_PER_SECOND / (2 * pictures));
+}
+
+/* ---- The picture */
+
 /* Returns whether there is something new to see */
 static bool draw(bool again)
 {
@@ -52,12 +137,10 @@ static bool draw(bool again)
             tabs_draw();
         return again;
     }
-    if (!monitor_picture(&picture) && !again)
+    if (!monitor_picture(&picture) && !again && !cursor_has_moved())
         return false;
     SDL_UpdateTexture(screen, NULL, picture, SCREEN_COLUMNS * sizeof *picture);
-    SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
-    SDL_RenderClear(renderer);
-    return SDL_RenderTexture(renderer, screen, NULL, NULL);
+    return draw_screen();
 }
 
 void window_show_picture(bool again)
@@ -71,7 +154,7 @@ void window_show_message(const char *text)
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, TITLE, text, window);
 }
 
-/* ---- The mouse. The game draws a pointer of its own, so there is no other one in the window. */
+/* ---- The mouse. The game has a cursor of its own, so there is no other one in the window. */
 
 void window_place(int x, int y, float *window_x, float *window_y)
 {
