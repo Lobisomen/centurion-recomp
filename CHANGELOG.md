@@ -23,7 +23,7 @@ These change how the game plays, so they are only fixed if you turn on the switc
 | **Elephants** | Units that have never met elephants should panic when elephants attack them. Because of a mistake, they never do | They can panic and flee, depending on their morale. The commander stands firm |
 | **Ramming** | Ramming a ship at very low speed can repair it, or sink it at once | It does no damage |
 | **Reconquered allies** | If an ally rebels and you conquer the province, the old agreement still counts. Raising its tribute costs you reputation every turn | A conquered province has no agreement |
-| **Gladiators** | If you back out of the training menu, that gladiator is never offered again. At the second choice, you also lose the talents you paid for the first | You get both back. Gladiators lost earlier in a saved game return too |
+| **Gladiators** | If you back out of the training menu, that gladiator is never offered again. At the second choice, you also lose the talents you paid for the first | You get both back |
 | **Attacking units** | Units that charge the nearest enemy often set off in the wrong direction | They go along the longer side first, as intended |
 
 ### Crashes and freezes of the original game, always fixed
