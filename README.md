@@ -6,13 +6,19 @@ The port is based on our decompilation, [centurion-decomp](https://github.com/Lo
 
 **The game itself is not included.** You need your own copy of the DOS version.
 
-![The window that asks for the game](images/window.png)
+| | |
+|---|---|
+| ![The map of the Mediterranean](images/map.png) | ![The menu in Rome](images/rome.png) |
+| ![Talking to Cleopatra](images/cleopatra.png) | ![A battle with elephants](images/battle.png) |
+| ![Gladiators in the arena](images/arena.png) | ![A chariot race](images/race.png) |
 
 ## Playing
 
 1. Download the zip file from the [releases page](https://github.com/Lobisomen/centurion-recomp/releases) and extract it. It contains a single file, `centurion.exe`, with nothing to install.
 2. Run `centurion.exe`. If it is in the same folder as your copy of the game, the game starts right away. Otherwise, it asks where your copy is and remembers the folder.
-3. Keep the printed manual within reach. As in 1990, the game starts with a question about its map, and you have three tries to answer it.
+3. Press F1 at any time for the [settings](#settings).
+
+![The window that asks for the game](images/window.png)
 
 The folder you choose can contain either:
 
@@ -27,20 +33,43 @@ Only one game can run at a time. Starting the program again brings the running g
 
 The program is not signed, so Windows may show a warning the first time you run it.
 
+### Settings
+
+F1 opens the settings, and the game waits until you close them.
+
+| Tab | Settings |
+|---|---|
+| General | Graphics, sound, volume, windowed or borderless, and the folder with your copy of the game |
+| Controls | Mouse speed and keys |
+| Extras | Things that the original did not have. With all of them off, the game plays like the original |
+
+| | |
+|---|---|
+| ![The General tab](images/settings.png) | ![Choosing other keys](images/keys.png) |
+
+**Skip copy protection** is in Extras and is on at first. In 1990, the game started with a question about the map in its printed manual. Turn this off to get the question back. You have three tries to answer it.
+
+The settings are stored in `centurion.ini`, next to the `saves` folder.
+
 ### Keys
 
 | Key | Action |
 |---|---|
-| F11 or Alt+Enter | Full screen |
+| F1 | Settings |
+| F11 or Alt+Enter | Borderless or windowed |
 | Ctrl+S | Sound on or off |
+| Arrow keys, Space and Enter | Move the cursor, left click and right click |
+
+All of them except Alt+Enter can be changed in the settings.
 
 ### Options
 
-The original's command-line options still work, and you can combine them. For example, `centurion.exe tandy tn` gives you Tandy graphics and sound.
+The original's command-line options still work, and you can combine them. They count more than the settings. For example, `centurion.exe tandy tn` gives you Tandy graphics and sound.
 
 | Option | Effect |
 |---|---|
-| none | VGA graphics and AdLib sound |
+| none | What the settings say. At first, that is VGA graphics and AdLib sound |
+| `v` | VGA graphics |
 | `e` | EGA graphics |
 | `tandy` | Tandy graphics |
 | `adlib` | AdLib sound |
@@ -59,13 +88,14 @@ The game is playable from start to finish.
 | Functions compared with the original machine code | 428 of 428 give the same results |
 | Sound drivers | Same output as the original for all 17 songs |
 | Every part of the game, played by a script | Works with VGA, EGA and Tandy graphics, and without a mouse |
+| Settings | Every tab and setting tried by a script |
 | Random input | More than 100 campaigns without a crash |
 | A full campaign played by a person | Not done yet |
 | A real Roland MT-32 | Not tested |
 
 So far, it has only been tested on one PC, with 64-bit Windows 10. If you run into a problem, please open an issue. Tell us what you were doing, what happened and which options you used.
 
-A few things differ from the original on purpose, such as places where it could freeze.
+A few things differ from the original on purpose, such as places where it could freeze, and the extras in the settings.
 
 ## Building
 
@@ -113,4 +143,4 @@ The code was written with the help of an AI, Claude by Anthropic.
 
 This is an unofficial project for preservation and study. It is not affiliated with Electronic Arts, Bits of Magic or anyone else who made or owns the game. *Centurion: Defender of Rome* and all of its parts belong to their respective owners.
 
-Neither the repository nor the releases contain any graphics, music, data files or programs from the original game. The icon and the title artwork were drawn for this project, modelled on the game's box. The source code does contain some of the game's short texts, because they are part of the original code.
+Neither the repository nor the releases contain any graphics, music, data files or programs from the original game, except for what can be seen in the screenshots on this page. The icon and the title artwork were drawn for this project, modelled on the game's box. The source code does contain some of the game's short texts, because they are part of the original code.
