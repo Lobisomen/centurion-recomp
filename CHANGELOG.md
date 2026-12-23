@@ -1,5 +1,11 @@
 # Changelog
 
+## Next version
+
+### Changed
+
+- The question when you close the window is shorter and clearer, with the buttons "Keep playing" and "Quit".
+
 ## v0.2.1-alpha
 
 This version keeps your saved games and settings in one place, so they are still there after an update.

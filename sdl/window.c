@@ -113,14 +113,14 @@ static void move_by(float view_x, float view_y)
 static bool player_really_leaves(void)
 {
     const SDL_MessageBoxButtonData buttons[] = {
-        { 0, true, "Leave" },
-        { SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT | SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, false, "Go on playing" }
+        { 0, true, "Quit" },
+        { SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT | SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, false, "Keep playing" }
     };
     int answer = false;
 
     SDL_ShowMessageBox(&(SDL_MessageBoxData){
         .flags = SDL_MESSAGEBOX_WARNING, .window = window, .title = TITLE, .buttons = buttons, .numbuttons = 2,
-        .message = "Do you want to leave the game? What you have not saved will be lost." }, &answer);
+        .message = "Quit the game? Any progress since your last save will be lost." }, &answer);
     return answer == true;
 }
 
