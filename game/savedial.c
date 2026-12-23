@@ -1,5 +1,8 @@
 #include "game.h"
 
+/* In the port, the list for loading has one more line if there is an autosave. */
+enum { AUTOSAVE_SLOT = 9, LINE_HEIGHT = 10 };
+
 /* 0:7651 - Save the game in a slot that the player chooses. */
 void game_save(void)
 {
@@ -42,7 +45,9 @@ void game_load(void)
         drive_select(start_drive);
     }
     slot = save_game_choose();
-    if (slot != 0xff) {
+    if (slot == AUTOSAVE_SLOT)
+        autosave_load();
+    else if (slot != 0xff) {
         if (strcmp(save_slot_descriptions[slot], "") == 0)
             message_show("No saved game\nat that position");
         else {
@@ -124,11 +129,14 @@ uint16_t save_edit_description(uint16_t slot)
 }
 
 /* 0:7914 - Let the player choose a saved game to load. Returns the slot, which can be an empty one,
- * or NO_SAVE_SLOT if the player gives up. */
+ * or NO_SAVE_SLOT if the player gives up. With an autosave, it is a line longer than in the original. */
 uint16_t save_game_choose(void)
 {
     uint16_t number;
     int16_t slot;
+    char autosave[49];
+    MenuItem items[AUTOSAVE_SLOT + 1];
+    Menu longer, *menu = &save_menu;
 
     slot = 0;
     save_slots_describe(save_files_find("*.csv"));
@@ -136,14 +144,31 @@ uint16_t save_game_choose(void)
     screen_save_area(0, 0, 319, 199);
     draw_to_hidden_screen();
     save_menu.title = choose_game_text;
-    menu_draw(&save_menu, MENU_IN_BOX);
+    if (autosave_find(autosave)) {
+        memcpy(items, save_menu.items, AUTOSAVE_SLOT * sizeof *items);
+        items[AUTOSAVE_SLOT] = items[AUTOSAVE_SLOT - 1];
+        items[AUTOSAVE_SLOT].text = "0 - ";
+        items[AUTOSAVE_SLOT].hotkey = '0';
+        items[AUTOSAVE_SLOT].area.top += LINE_HEIGHT;
+        items[AUTOSAVE_SLOT].area.bottom += LINE_HEIGHT;
+        longer = save_menu;
+        longer.items = items;
+        longer.item_count++;
+        longer.bottom += LINE_HEIGHT;
+        menu = &longer;
+    }
+    menu_draw(menu, MENU_IN_BOX);
     *(Rect *)&draw_target.left = save_list_area;
+    if (menu == &longer)
+        draw_target.bottom += LINE_HEIGHT;
     text_color = COLOR_BLACK;
     for (number = 0; number < 9; number++)
         text_draw(save_slot_descriptions[number], 65, number * 10 + 63);
+    if (menu == &longer)
+        text_draw(autosave, 65, AUTOSAVE_SLOT * LINE_HEIGHT + 63);
     draw_to_visible_screen();
     screen_show_area(0, 0, 319, 199);
-    slot = menu_choose(&save_menu, slot);
+    slot = menu_choose(menu, slot);
     cursor_pop();
     return slot;
 }

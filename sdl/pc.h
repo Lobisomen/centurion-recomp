@@ -26,7 +26,7 @@ typedef struct {
 typedef struct {
     int graphics, sound;                /* from the next start on */
     int volume, mouse_speed;            /* percent */
-    bool borderless, skip_question;
+    bool borderless, skip_question, autosave;
     Shortcut keys[KEYS];
     char folder[2048];                  /* the player's copy of the game; "" if nothing was chosen */
 } Settings;

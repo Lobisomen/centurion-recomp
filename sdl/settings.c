@@ -59,6 +59,8 @@ static void read_setting(const char *name, const char *value)
         settings.mouse_speed = in_steps(value, SPEED_LEAST, SPEED_MOST, 20);
     else if (SDL_strcmp(name, "skip_copy_protection") == 0)
         settings.skip_question = number_of_name(yes_no, value, settings.skip_question);
+    else if (SDL_strcmp(name, "autosave") == 0)
+        settings.autosave = number_of_name(yes_no, value, settings.autosave);
     for (int i = 0; i < KEYS; i++)
         if (SDL_strcmp(name, key_names[i]) == 0)
             read_key(&settings.keys[i], value);
@@ -143,6 +145,8 @@ void settings_save(void)
         add_number(&text, "mouse_speed", settings.mouse_speed);
     if (settings.skip_question != first->skip_question)
         add(&text, "skip_copy_protection", yes_no[settings.skip_question]);
+    if (settings.autosave != first->autosave)
+        add(&text, "autosave", yes_no[settings.autosave]);
     for (int i = 0; i < KEYS; i++)
         if (settings.keys[i].key != first->keys[i].key || settings.keys[i].ctrl != first->keys[i].ctrl) {
             char name[64];
@@ -190,6 +194,11 @@ void shortcut_name(Shortcut shortcut, char *name, size_t size)
     else if (!*key)
         key = SDL_GetScancodeName(shortcut.key);
     SDL_snprintf(name, size, "%s%s", shortcut.ctrl ? CTRL : "", key);
+}
+
+bool autosave_is_on(void)
+{
+    return settings.autosave;
 }
 
 /* The converted game asks this before it shows its question. */

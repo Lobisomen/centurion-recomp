@@ -176,6 +176,18 @@ uint16_t dos_create(const char *name, int16_t *file)
     return open_as(folders[WRITTEN], name, "wb", file);
 }
 
+/* Under another name first, so that there is always a whole one, even if the PC stops in the middle. */
+bool file_replace(const char *name, const void *content, uint16_t size)
+{
+    char *path = path_of(folders[WRITTEN], name), *unfinished = path_of(folders[WRITTEN], "UNFINISH.TMP");
+    bool good = path && unfinished && SDL_CreateDirectory(folders[WRITTEN]) && SDL_SaveFile(unfinished, content, size)
+                && SDL_RenamePath(unfinished, path);
+
+    SDL_free(unfinished);
+    SDL_free(path);
+    return good;
+}
+
 /* DOS says how much there was to read. Less than the program wanted is no error. */
 uint16_t dos_read(int16_t file, void *to, uint16_t size, uint16_t *done)
 {

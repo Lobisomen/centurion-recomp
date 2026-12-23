@@ -4,6 +4,7 @@
 void game_run(int16_t count, char *words[])
 {
     int16_t over = 0, exists;
+    bool turn_is_new;
     uint8_t button, area, fleet, legion;
     uint16_t number;
 
@@ -20,11 +21,13 @@ void game_run(int16_t count, char *words[])
     map_show(0);
     cursor_show();
     while (over == 0) {
+        turn_is_new = false;
         button = click_wait();
         if (button) {
-            if (rect_contains(mouse_position.x, mouse_position.y, &end_turn_button))
+            if (rect_contains(mouse_position.x, mouse_position.y, &end_turn_button)) {
                 turn_end();
-            else if (rect_contains(mouse_position.x, mouse_position.y, &year_box)) {
+                turn_is_new = true;
+            } else if (rect_contains(mouse_position.x, mouse_position.y, &year_box)) {
                 sound_stop();
                 over = game_menu_choose();
                 map_show(0xff);
@@ -85,6 +88,7 @@ void game_run(int16_t count, char *words[])
                 break;
             case 'E':
                 turn_end();
+                turn_is_new = true;
                 break;
             case 'F':
                 fleet_list_show();
@@ -117,6 +121,8 @@ void game_run(int16_t count, char *words[])
             program_disk_wait();
             ending_show();
         }
+        if (turn_is_new && over == 0)
+            autosave_write();
     }
     game_quit(0);
 }

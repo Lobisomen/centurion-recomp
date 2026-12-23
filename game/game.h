@@ -1361,6 +1361,9 @@ void save_file_load(char *name);
 uint16_t save_slot_choose(void);
 uint16_t save_edit_description(uint16_t slot);
 uint16_t save_game_choose(void);
+void autosave_write(void);
+bool autosave_find(char description[49]);
+void autosave_load(void);
 void disk_message_show(char *text);
 
 /* screen.c */
