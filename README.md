@@ -10,8 +10,8 @@ The port is based on our decompilation, [centurion-decomp](https://github.com/Lo
 
 ## Playing
 
-1. Download `centurion.exe` from the releases page. It is a single file, with nothing to install.
-2. Run it. If it is in the same folder as your copy of the game, the game starts right away. Otherwise, it asks where your copy is and remembers the folder.
+1. Download the zip file from the [releases page](https://github.com/Lobisomen/centurion-recomp/releases) and extract it. It contains a single file, `centurion.exe`, with nothing to install.
+2. Run `centurion.exe`. If it is in the same folder as your copy of the game, the game starts right away. Otherwise, it asks where your copy is and remembers the folder.
 3. Keep the printed manual within reach. As in 1990, the game starts with a question about its map, and you have three tries to answer it.
 
 The folder you choose can contain either:
