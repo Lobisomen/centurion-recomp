@@ -47,13 +47,13 @@ F1 opens the settings, and the game waits until you close them.
 |---|---|
 | ![The General tab](images/settings.png) | ![Choosing other keys](images/keys.png) |
 
-**Skip copy protection** is in Extras and is on at first. Turn it off to play with the original copy protection.
+**Skip copy protection** is in Extras and is on by default. Turn it off to play with the original copy protection.
 
-**Save automatically every turn** is in Extras too, and is off at first. When it is on, the game is saved at the start of every turn. To go on from there, choose the last line, 0, in the game's list of saved games to load. There is one autosave, and each turn replaces it. Your own nine saves are never touched.
+**Save automatically every turn** is in Extras too, and is off by default. When it is on, the game is saved at the start of every turn. To go on from there, choose the last line, 0, in the game's list of saved games to load. There is one autosave, and each turn replaces it. Your own nine saves are never touched.
 
-**Smooth mouse cursor** is on at first. The cursor looks the same as in the original, but moves smoothly at the resolution of your screen. Turn it off to have it move in the original's larger steps.
+**Smooth mouse cursor** is on by default. The cursor looks the same as in the original, but moves smoothly at the resolution of your screen. Turn it off to have it move in the original's larger steps.
 
-**Fix original bugs** is off at first. It fixes five bugs that change how the game plays:
+**Fix original bugs** is off by default. It fixes five bugs that change how the game plays:
 
 - Units that have never met elephants can panic when elephants attack them, as intended.
 - Ramming a ship at very low speed no longer repairs or sinks it.
@@ -80,7 +80,7 @@ The original's command-line options still work, and you can combine them. They c
 
 | Option | Effect |
 |---|---|
-| none | What the settings say. At first, that is VGA graphics and AdLib sound |
+| none | What the settings say. By default, that is VGA graphics and AdLib sound |
 | `v` | VGA graphics |
 | `e` | EGA graphics |
 | `tandy` | Tandy graphics |
