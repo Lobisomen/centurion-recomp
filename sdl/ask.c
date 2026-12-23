@@ -107,16 +107,21 @@ static void draw_button(int button, bool chosen)
     font_draw(renderer, names[button], (float)(left + BUTTON_EDGE), BUTTON_TOP + 5);
 }
 
+/* The same lines as in draw_box of the game: white above, dark at the sides, black below, and corners cut at an angle */
 static void draw_box(void)
 {
-    enum { EDGE = 6 };
+    enum { EDGE = 6, ACROSS = WIDE - 2 * EDGE, DOWN = HIGH - 2 * EDGE };
 
     fill(0, 0, WIDE, HIGH, BLACK);
-    fill(EDGE, EDGE, WIDE - 2 * EDGE, HIGH - 2 * EDGE, DARK);
-    fill(EDGE, EDGE, WIDE - 2 * EDGE, 2, WHITE);
-    fill(EDGE + 2, EDGE + 2, WIDE - 2 * EDGE - 4, HIGH - 2 * EDGE - 4, GRAY);
-    fill(EDGE + 4, EDGE + 4, WIDE - 2 * EDGE - 8, HIGH - 2 * EDGE - 8, DARK);
-    fill(EDGE + 5, EDGE + 5, WIDE - 2 * EDGE - 10, HIGH - 2 * EDGE - 10, GRAY);
+    fill(EDGE, EDGE, ACROSS, DOWN, GRAY);
+    for (int i = 0; i < 2; i++) {
+        fill(EDGE + i, EDGE + i, 1, DOWN - 2 * i, DARK);
+        fill(EDGE + ACROSS - 1 - i, EDGE + i, 1, DOWN - 2 * i, DARK);
+        fill(EDGE + i, EDGE + DOWN - 1 - i, ACROSS - 2 * i, 1, BLACK);
+        fill(EDGE + i, EDGE + i, ACROSS - 2 * i, 1, WHITE);
+    }
+    fill(EDGE + 3, EDGE + 3, ACROSS - 6, DOWN - 6, DARK);
+    fill(EDGE + 4, EDGE + 4, ACROSS - 8, DOWN - 8, GRAY);
 }
 
 /* `problem` is what is wrong, and in the next line where */
