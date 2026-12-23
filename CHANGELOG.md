@@ -1,0 +1,55 @@
+# Changelog
+
+## v0.2.0-alpha
+
+This version adds a settings window, an autosave and optional fixes for bugs in the original game.
+
+To play, download the zip file below, extract `centurion.exe` and run it. You need your own copy of the DOS game, version 1.00B, dated 29 May 1990. Your saved games from v0.1.0-alpha still work: put the new `centurion.exe` in the place of the old one.
+
+### New
+
+- **Settings window:** press F1 at any time. You can change the graphics, sound, volume, borderless or windowed display, game folder, mouse speed and keys.
+- **Autosave:** the game can save itself at the start of every turn, without touching your own nine saves. It is off at first.
+- **Skip copy protection:** the question from the printed manual is now skipped. You can bring it back in the settings.
+- **Fix original bugs:** an optional switch, described below. It is off at first.
+- The window that asks for your copy of the game has a new look and clearer texts.
+
+### Bugs of the original game, fixed with "Fix original bugs"
+
+These change how the game plays, so they are only fixed if you turn on the switch under F1, Extras.
+
+| | In the original | With the fix |
+|---|---|---|
+| **Elephants** | Units that have never met elephants should panic when elephants attack them. Because of a mistake, they never do | They can panic and flee, depending on their morale. The commander stands firm |
+| **Ramming** | Ramming a ship at very low speed can repair it, or sink it at once | It does no damage |
+| **Reconquered allies** | If an ally rebels and you conquer the province, the old agreement still counts. Raising its tribute costs you reputation every turn | A conquered province has no agreement |
+| **Gladiators** | If you back out of the training menu, that gladiator is never offered again. At the second choice, you also lose the talents you paid for the first | You get both back. Gladiators lost earlier in a saved game return too |
+| **Attacking units** | Units that charge the nearest enemy often set off in the wrong direction | They go along the longer side first, as intended |
+
+### Crashes and freezes of the original game, always fixed
+
+These were already fixed in v0.1.0-alpha, but not listed there. They do not depend on the switch.
+
+- Clicking between two gladiators froze the game.
+- An invading army too small to fill one ship crashed the game.
+- Reinforcing a legion that had no men left crashed the game if no recruits joined.
+- A fourth lap in the chariot race drew random memory as the lap counter.
+- With more than four random armies on the map, the game changed a random part of its memory.
+- When many chariots touched at once, the game could change the number of laps driven.
+- Without a mouse, moving the pointer during a pause could make the pause end early or last far too long.
+- If a map or picture could not be loaded, the game could crash or draw random memory.
+- A damaged song froze the game.
+
+### Fixed in the port
+
+- Starting the game again right after closing it did nothing.
+
+### Known limits
+
+- It has only been tested on one PC, with 64-bit Windows 10, and mostly by scripts. Nobody has played a full campaign by hand yet.
+- The music for a Roland MT-32 has not been tested on a real one.
+- The program is not signed, so Windows may show a warning the first time you run it.
+
+## v0.1.0-alpha
+
+The first version: the whole game, running natively on Windows.

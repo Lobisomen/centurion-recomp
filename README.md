@@ -51,6 +51,16 @@ F1 opens the settings, and the game waits until you close them.
 
 **Save automatically every turn** is in Extras too, and is off at first. When it is on, the game is saved at the start of every turn. To go on from there, choose the last line, 0, in the game's list of saved games to load. There is one autosave, and each turn replaces it. Your own nine saves are never touched.
 
+**Fix original bugs** is the last one in Extras, and is off at first. It fixes five bugs that change how the game plays:
+
+- Units that have never met elephants can panic when elephants attack them, as intended.
+- Ramming a ship at very low speed no longer repairs or sinks it.
+- A former ally that you conquer no longer holds you to the old agreement about its tribute.
+- Backing out of a gladiator's training no longer costs you the gladiator or the talents.
+- Units that charge the nearest enemy no longer set off in the wrong direction.
+
+The [changelog](CHANGELOG.md) describes them in more detail. It also lists the crashes and freezes of the original, which are always fixed.
+
 The settings are stored in `centurion.ini`, next to the `saves` folder.
 
 ### Keys

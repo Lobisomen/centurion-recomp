@@ -1,5 +1,6 @@
 # Builds centurion.exe on GitHub. A pushed tag such as v0.1.0-alpha also publishes it as a release; a name with a hyphen
-# becomes a pre-release. If there is a draft for that tag already, its text is kept.
+# becomes a pre-release. The text comes from
+# CHANGELOG.md. If there is a draft for that tag already, its text is kept.
 name: Release
 
 on:
@@ -46,7 +47,9 @@ jobs:
           set -e
           case "$TAG" in *-*) kind=true ;; *) kind=false ;; esac
           if ! gh release view "$TAG" > /dev/null 2>&1; then
-            gh release create "$TAG" --draft --title "$TAG" --generate-notes
+            tr -d '\r' < CHANGELOG.md | awk -v tag="$TAG" '/^## / { mine = $2 == tag; next } mine' > notes.md
+            test -s notes.md
+            gh release create "$TAG" --draft --title "$TAG" --notes-file notes.md
           fi
           gh release upload "$TAG" "$NAME.zip" --clobber
           gh release edit "$TAG" --draft=false --prerelease=$kind
