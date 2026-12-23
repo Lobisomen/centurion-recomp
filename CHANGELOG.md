@@ -1,5 +1,20 @@
 # Changelog
 
+## Next version
+
+### Added
+
+- **Fix original bugs** covers one more bug. When a rival's chariot crashed, its horses sped up or slowed down depending on your speed. With the switch on, they run on at their own speed. This is part of the switch because you can run into them.
+
+### Visual bugs of the original game, fixed
+
+These don't change the gameplay, so they are always fixed:
+
+- The report at the end of a campaign showed a wrong total for the tribute. It now shows what your provinces really paid. In a campaign you have already started, only the turns from now on count correctly.
+- In the chariot race, the drivers and the dragged wrecks moved twice as fast as intended. The race itself is as fast as before.
+- On the title screen, one of the five colors of the glittering water never moved.
+- During naval battles, when both flagships of the same type sank, the second shark appeared in the wrong place.
+
 ## v0.2.3-alpha
 
 A small update that makes the mouse cursor move smoothly.

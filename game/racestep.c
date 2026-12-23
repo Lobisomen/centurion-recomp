@@ -97,7 +97,8 @@ void race_step(void)
  * They swerve for 24 steps, and then they keep to the right. Who cannot be seen any more is out of
  * the race. As soon as the player's wreck is alone on the screen, the race ends for everybody, and
  * two men come for the driver. Original quirk: while horses swerve, the speed of the player's
- * chariot decides whether they get slower or faster, whoever has crashed. */
+ * chariot decides whether they get slower or faster, whoever has crashed. With bugs_are_fixed, it is
+ * their own speed. The others can run into them, so this is more than a matter of looks. */
 void wreck_move(uint16_t chariot)
 {
     uint16_t number;
@@ -110,7 +111,7 @@ void wreck_move(uint16_t chariot)
     }
     chariots[chariot].wreck_age++;
     if (chariots[chariot].wreck_age < 24) {
-        if (chariots[3].speed > 70)
+        if (chariots[bugs_are_fixed() ? chariot : 3].speed > 70)
             chariot_slow_down(chariot);
         else
             chariot_speed_up(chariot, random_below(10) + 10);

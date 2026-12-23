@@ -4,7 +4,7 @@
  * that, ships_separate has left only the sea and the other ship on the hidden screen. Original
  * quirks: if pictures of a ship are missing, the archive stays open and nothing is freed. Two ships
  * of the same type share their pictures, and then the second shark is not put next to its ship. It
- * goes on from where it was in an earlier battle. */
+ * goes on from where it was in an earlier battle, unless looks_are_fixed. */
 void flagships_sink(uint16_t sunk)
 {
     int16_t roman_done, enemy_done, roman_loaded, enemy_loaded, number;
@@ -42,6 +42,8 @@ void flagships_sink(uint16_t sunk)
                     return;
                 }
                 enemy_loaded = -1;
+            }
+            if (enemy_loaded || looks_are_fixed()) {
                 shark_x[1] = enemy_hull.left;
                 shark_y[1] = enemy_hull.bottom + 4;
                 if (shark_y[1] >= 185)

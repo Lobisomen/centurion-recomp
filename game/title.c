@@ -107,10 +107,10 @@ void title_water_set(void)
 /* 1:b92e - Let the water glitter: when it is time, every color moves on by one place. Original
  * quirk: the step goes through five values, but the colors go round in the first four places only.
  * So the fifth screen color never changes, the fifth color takes the place that the first one has
- * just got, and the last step looks like the first one. */
+ * just got, and the last step looks like the first one. With looks_are_fixed, they go round in all five. */
 void title_water_move(void)
 {
-    uint16_t color;
+    uint16_t color, places = looks_are_fixed() ? 5 : 4;
 
     if (title_water_moved_at + 4 < timer_ticks) {
         title_water_step++;
@@ -118,7 +118,7 @@ void title_water_move(void)
             title_water_step = 0;
         retrace_wait();
         for (color = 0; color < 5; color++)
-            color_set(title_water_screen_colors[(int16_t)(title_water_step + color) % 4], title_water_colors[color].red,
+            color_set(title_water_screen_colors[(int16_t)(title_water_step + color) % places], title_water_colors[color].red,
                       title_water_colors[color].green, title_water_colors[color].blue);
         title_water_moved_at = timer_ticks;
     }

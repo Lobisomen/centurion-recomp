@@ -214,6 +214,11 @@ bool bugs_are_fixed(void)
     return settings.fix_bugs;
 }
 
+bool looks_are_fixed(void)
+{
+    return true;
+}
+
 bool autosave_is_on(void)
 {
     return settings.autosave;

@@ -53,15 +53,16 @@ F1 opens the settings, and the game waits until you close them.
 
 **Smooth mouse cursor** is on by default. The cursor looks the same as in the original, but moves smoothly at the resolution of your screen. Turn it off to have it move in the original's larger steps.
 
-**Fix original bugs** is off by default. It fixes five bugs that change how the game plays:
+**Fix original bugs** is off by default. It fixes six bugs that change how the game plays:
 
 - Units that have never met elephants can panic when elephants attack them, as intended.
 - Ramming a ship at very low speed no longer repairs or sinks it.
 - A former ally that you conquer no longer holds you to the old agreement about its tribute.
 - Backing out of a gladiator's training no longer costs you the gladiator or the talents.
 - Units that charge the nearest enemy no longer set off in the wrong direction.
+- When a rival's chariot crashes, its horses run on at their own speed, instead of speeding up or slowing down with yours.
 
-The [changelog](CHANGELOG.md) describes them in more detail. It also lists the crashes and freezes of the original that have been fixed.
+The [changelog](CHANGELOG.md) describes them in more detail. It also lists the crashes, freezes and visual bugs of the original that have been fixed.
 
 ### Keys
 

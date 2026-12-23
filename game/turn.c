@@ -4,7 +4,7 @@
  * nations act, and something unexpected may happen. The tribute for the report at the end of the
  * campaign is not what the provinces have paid. The original adds what a 28th province would have
  * paid, likely because that line should be in the loop. A letter of some text is in that place, so
- * every turn counts for the same number of talents. */
+ * every turn counts for the same number of talents. With looks_are_fixed, it is what they have paid. */
 void turn_end(void)
 {
     uint16_t talents = 0;
@@ -108,7 +108,7 @@ void turn_end(void)
     treasury += talents;
     /* The original adds provinces[n].tribute here, and n is 27, which is one province too many. In its memory, that byte
      * is the first letter "l" of "Restless". */
-    campaign_totals.tribute += *(uint8_t *)text_at(0x55E1);
+    campaign_totals.tribute += looks_are_fixed() ? talents : *(uint8_t *)text_at(0x55E1);
     if (turn_number > 4)
         event_happen(talents);
 }
