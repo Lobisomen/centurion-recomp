@@ -44,12 +44,12 @@ static bool is_in(const char *folder, const char *name)
 
 /* ---- The folders */
 
-/* Everything that the program writes goes into the folder data next to it. */
+/* Everything that the program writes goes into the folder saves next to it. */
 const char *disk_home(void)
 {
     static char *home;
 
-    if (!home && SDL_asprintf(&home, "%sdata\\", SDL_GetBasePath() ? SDL_GetBasePath() : "") < 0)
+    if (!home && SDL_asprintf(&home, "%ssaves\\", SDL_GetBasePath() ? SDL_GetBasePath() : "") < 0)
         return "";
     SDL_CreateDirectory(home);
     return home;
@@ -73,8 +73,8 @@ void disk_use_copy(const char *folder)
 {
     SDL_free(folders[ORIGINAL]);
     folders[ORIGINAL] = SDL_strdup(folder);
-    if (!folders[WRITTEN] && SDL_asprintf(&folders[WRITTEN], "%ssaves", disk_home()) < 0)
-        folders[WRITTEN] = NULL;
+    if (!folders[WRITTEN])
+        folders[WRITTEN] = SDL_strdup(disk_home());
 }
 
 const char *disk_copy(void)
