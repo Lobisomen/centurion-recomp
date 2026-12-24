@@ -2,7 +2,8 @@
 
 /* 2:b613 - Give a unit the order to go for its nearest opponent: half of the way, first along the
  * longer side. If its own men are in the way it starts with the other side. The original forgets
- * that distances can be negative, so it often starts with the shorter side, unless bugs_are_fixed. */
+ * that distances can be negative, so it often starts with the shorter side, unless bugs_are_fixed.
+ * With ai_is_improved it goes around its own men; only if there is no way does it do the same as here. */
 void battle_unit_charge(uint16_t unit)
 {
     uint8_t first, second, half_rows, half_columns, row_facing, column_facing;
@@ -51,6 +52,8 @@ void battle_unit_charge(uint16_t unit)
         } else
             battle_units[unit].orders[0] = second;
         battle_units[unit].must_turn = -1;
+        if (battle_unit_is_blocked(unit))
+            battle_unit_find_way(unit);
     } else
         battle_units[unit].orders[0] = 0x80;
 }
@@ -154,6 +157,8 @@ void battle_unit_turn(uint16_t unit)
                     battle_units[unit].cell = cell;
                     battle_units[unit].facing = old;
                     battle_unit_set_action(unit, 0);
+                    if (battle_units[unit].condition == 2)
+                        battle_unit_find_way(unit);     /* another one, if there is no room to turn; not in the original */
                 } else {
                     if (battle_units[unit].facing == wanted)
                         battle_units[unit].must_turn = 0;

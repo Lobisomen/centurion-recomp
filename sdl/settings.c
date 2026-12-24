@@ -88,6 +88,8 @@ static void read_setting(const char *name, const char *value)
         settings.help_texts = number_of_name(yes_no, value, settings.help_texts);
     else if (SDL_strcmp(name, "smoother_animations") == 0)
         settings.smoother_animations = number_of_name(yes_no, value, settings.smoother_animations);
+    else if (SDL_strcmp(name, "improved_ai") == 0)
+        settings.improved_ai = number_of_name(yes_no, value, settings.improved_ai);
     for (int i = 0; i < KEYS; i++)
         if (SDL_strcmp(name, key_names[i]) == 0)
             read_key(&settings.keys[i], value);
@@ -187,6 +189,8 @@ void settings_save(void)
         add(&text, "help_texts", yes_no[settings.help_texts]);
     if (settings.smoother_animations != first->smoother_animations)
         add(&text, "smoother_animations", yes_no[settings.smoother_animations]);
+    if (settings.improved_ai != first->improved_ai)
+        add(&text, "improved_ai", yes_no[settings.improved_ai]);
     for (int i = 0; i < KEYS; i++)
         if (settings.keys[i].key != first->keys[i].key || settings.keys[i].ctrl != first->keys[i].ctrl) {
             char name[64];
@@ -259,6 +263,11 @@ bool help_is_on(void)
 bool animations_are_smooth(void)
 {
     return settings.smoother_animations;
+}
+
+bool ai_is_improved(void)
+{
+    return settings.improved_ai;
 }
 
 bool autosave_is_on(void)

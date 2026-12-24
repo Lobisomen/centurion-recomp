@@ -302,6 +302,8 @@ void battle_unit_order_charge(uint16_t unit, uint8_t step)
             if (distance) {
                 battle_units[unit].orders[1] = battle_units[unit].orders[0];
                 battle_units[unit].orders[0] = step;
+                if (ai_is_improved())
+                    battle_units[unit].must_turn = -1;  /* the way that it has found may not begin like this step */
             }
         }
     }

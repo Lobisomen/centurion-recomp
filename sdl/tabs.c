@@ -15,7 +15,7 @@ typedef enum { GENERAL, CONTROLS, EXTRAS, TABS, REBIND = TABS } Page;
 static const char *const tab_names[TABS] = { "General", "Controls", "Extras" };
 
 /* What can be clicked */
-typedef enum { A_TAB, A_GRAPHICS, A_SOUND, A_VOLUME, A_GAME_SPEED, A_DISPLAY, A_FOLDER, A_SPEED, A_REBIND, A_SKIP, A_SAVE, A_FIX, A_SMOOTH, A_HELP, A_SMOOTHER,
+typedef enum { A_TAB, A_GRAPHICS, A_SOUND, A_VOLUME, A_GAME_SPEED, A_DISPLAY, A_FOLDER, A_SPEED, A_REBIND, A_SKIP, A_SAVE, A_FIX, A_SMOOTH, A_HELP, A_SMOOTHER, AN_AI,
                A_KEY, A_DEFAULTS, AN_OK, A_CANCEL } Kind;
 typedef struct {
     Kind kind;
@@ -201,6 +201,7 @@ static void draw_extras(void)
     add_switch(A_SMOOTH, "Smooth mouse cursor", draft.smooth_cursor, FIRST_CLOSEST + 3 * CLOSEST_ROW);
     add_switch(A_HELP, "Help texts", draft.help_texts, FIRST_CLOSEST + 4 * CLOSEST_ROW);
     add_switch(A_SMOOTHER, "Smoother animations", draft.smoother_animations, FIRST_CLOSEST + 5 * CLOSEST_ROW);
+    add_switch(AN_AI, "Improved AI", draft.improved_ai, FIRST_CLOSEST + 6 * CLOSEST_ROW);
     draw_note("With all of these off, the\ngame plays like the original.");
 }
 
@@ -379,6 +380,9 @@ static void use(const Part *part)
         break;
     case A_SMOOTHER:
         draft.smoother_animations = part->value;
+        break;
+    case AN_AI:
+        draft.improved_ai = part->value;
         break;
     case A_KEY:
         waiting = part->value;

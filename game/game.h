@@ -1007,6 +1007,8 @@ void battle_unit_center(uint8_t kind, uint8_t facing, BattleCell *cell, Point *c
 
 /* battlemo.c */
 void battle_unit_charge(uint16_t unit);
+bool battle_unit_find_way(uint16_t number);
+bool battle_unit_is_blocked(uint16_t number);
 void battle_side_form_up(uint8_t facing, uint8_t side, uint8_t formation);
 void battle_unit_turn(uint16_t unit);
 int16_t battle_unit_march(uint16_t unit);

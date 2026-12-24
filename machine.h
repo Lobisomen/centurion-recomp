@@ -48,6 +48,7 @@ bool autosave_is_on(void);              /* whether the game is saved every turn 
 bool file_replace(const char *name, const void *content, uint16_t size);     /* the old file stays if that fails */
 bool cursor_is_smooth(int16_t x, int16_t y);     /* the cursor goes there. Whether the window draws it, and not the game */
 bool bugs_are_fixed(void);               /* whether the player wants the game without the mistakes that the original has */
+bool ai_is_improved(void);               /* whether charging units go around their own men; see game/wayround.c */
 bool looks_are_fixed(void);             /* the same for mistakes that only change what the player sees: always here, but not when
                                          * the game is compared with the original */
 uint16_t player_ticks(uint16_t ticks);  /* how many ticks take as long now as these do at the usual speed of the game: for
