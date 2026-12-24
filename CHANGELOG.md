@@ -1,10 +1,35 @@
 # Changelog
 
-## Next version
+## v0.3.0-alpha
+
+The biggest update so far. Menus explain their choices, battles move smoothly, you can set the speed of the game, and saves and settings are now next to the program.
+
+To play, download the zip file below, extract `centurion.exe` and run it. You need your own copy of the DOS game, version 1.00B, dated 29 May 1990.
+
+**If you have played an older version**, your saves and settings have to move once. Start this version and close it again, so that it creates a `data` folder next to `centurion.exe`. Then copy this into it:
+
+- from v0.2.1-alpha, v0.2.2-alpha or v0.2.3-alpha: everything in `%APPDATA%\Centurion`. To open that folder, paste this path into the address bar of File Explorer.
+- from v0.2.0-alpha or older: the `saves` folder and `centurion.ini` from the old program's folder.
 
 ### Added
 
+- **Help texts**, a new switch in Extras that is on by default. When you point at a choice for half a second, or move to it with the arrow keys, a small box explains it: how many talents each tribute level brings in per turn and what it does to unrest, what a legion or ship offers, and what each formation, tactic and battle order does.
+- **More about each unit** in land battles, as part of Help texts. Click a unit while giving orders to see how many men it has left, its courage as a number, the commander's bonus and whether it can hear him, and how many wounds a commander has. The box about an enemy now stays until your next click.
+- **Game speed**, a new slider in General, from 50% to 200%. It applies as soon as you press OK.
+- **Smoother animations**, a new switch in Extras that is on by default. The battles themselves play as before.
+  - In land battles, units glide over the field instead of moving in steps, and they no longer all change their pose at the same moment. They have about twice as many pictures for marching, turning, fighting and falling.
+  - In naval battles, the ships and their shots glide too. With VGA graphics, the plain blue sea now has gentle currents.
+- **Improved AI**, a new switch in Extras that is off by default. In land battles, units that charge no longer get stuck behind their own men: when the way is blocked, they look for a way around. This applies to both sides. Units that follow your orders move as before.
 - **Fix original bugs** covers one more bug. When a rival's chariot crashed, its horses sped up or slowed down depending on your speed. With the switch on, they run on at their own speed. This is part of the switch because you can run into them.
+
+### Changed
+
+- **Saves and settings** are now in the `data` folder next to `centurion.exe`. The game no longer uses `%APPDATA%`, so don't put it in a folder where Windows won't let it write, such as `Program Files`.
+- The switch "Save automatically every turn" in Extras is now called **Autosave**. It works as before.
+
+### Fixed
+
+- In a window, the smooth mouse cursor could stop for a moment when you moved it again after a rest.
 
 ### Visual bugs of the original game, fixed
 

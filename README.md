@@ -27,7 +27,9 @@ The folder you choose can contain either:
 
 Your copy must be **version 1.00B, dated 29 May 1990**. The port reads its tables and texts from that exact version and does not accept any other.
 
-Your copy is never modified. Saved games and settings are stored in `%APPDATA%\Centurion`, so they are still there after an update. To open that folder, paste this path into the address bar of File Explorer. Up to v0.2.0-alpha, they were next to the program.
+Your copy is never modified. Saved games and settings are stored in the `data` folder next to `centurion.exe`. To keep them when you update, extract the new version over the old one, or copy the `data` folder to the new place. From v0.2.1-alpha to v0.2.3-alpha, they were in `%APPDATA%\Centurion`.
+
+Don't put the game in a folder where Windows won't let it write, such as `Program Files`.
 
 Only one game can run at a time. Starting the program again brings the running game to the front.
 
@@ -39,7 +41,7 @@ F1 opens the settings, and the game waits until you close them.
 
 | Tab | Settings |
 |---|---|
-| General | Graphics, sound, volume, windowed or borderless, and the folder with your copy of the game. Changes to the graphics, sound and folder apply after a restart |
+| General | Graphics, sound, volume, game speed, windowed or borderless, and the folder with your copy of the game. Changes to the graphics, sound and folder apply after a restart |
 | Controls | Mouse speed and keys |
 | Extras | Things that the original did not have. With all of them off, the game plays like the original |
 
@@ -47,11 +49,19 @@ F1 opens the settings, and the game waits until you close them.
 |---|---|
 | ![The General tab](images/settings.png) | ![Choosing other keys](images/keys.png) |
 
+**Game speed** goes from 50% to 200%. At 100%, the game is as fast as the original.
+
 **Skip copy protection** is in Extras and is on by default. Turn it off to play with the original copy protection.
 
-**Save automatically every turn** is in Extras too, and is off by default. When it is on, the game is saved at the start of every turn. To go on from there, choose the last line, 0, in the game's list of saved games to load. There is one autosave, and each turn replaces it. Your own nine saves are never touched.
+**Autosave** is in Extras too, and is off by default. When it is on, the game is saved at the start of every turn. To go on from there, choose the last line, 0, in the game's list of saved games to load. There is one autosave, and each turn replaces it. Your own nine saves are never touched.
 
 **Smooth mouse cursor** is on by default. The cursor looks the same as in the original, but moves smoothly at the resolution of your screen. Turn it off to have it move in the original's larger steps.
+
+**Help texts** is on by default. When you point at a choice for half a second, a small box explains it. This works for tribute, legions, ships, formations, tactics and the orders in a land battle. For tribute, it shows how many talents each level brings in per turn. The box about a unit in a land battle also says more: its losses, its courage as a number, the commander's bonus and whether the unit can hear him.
+
+**Smoother animations** is on by default. In land battles, the units glide over the field instead of moving in steps, and they no longer all change their pose at the same moment. All units on both sides also have about twice as many pictures for marching, turning, fighting and falling. In naval battles, the ships and their shots glide too, and the sea has gentle currents instead of the plain blue of the original. The currents need the VGA graphics. The battles themselves play as before.
+
+**Improved AI** is off by default. In the original, units that charge the nearest enemy often stop behind their own men and wait there. With this on, they look for a way around. It applies to both sides, and units that follow your orders move as before.
 
 **Fix original bugs** is off by default. It fixes six bugs that change how the game plays:
 
