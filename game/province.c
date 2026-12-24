@@ -236,6 +236,7 @@ void tribute_choose(uint8_t province)
     uint16_t level = provinces[province].tribute_level;
 
     click_end();
+    help_set_province(province);
     cursor_push(0);
     menu_draw(&tribute_menu, 1);
     if (mouse_present)
@@ -253,6 +254,7 @@ void tribute_policy_choose(void)
 
     level = usual_tribute;
     click_end();
+    help_set_province(ALL_PROVINCES);
     cursor_push(0);
     menu_draw(&tribute_policy_menu, 1);
     text_color = COLOR_BLACK;

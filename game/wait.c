@@ -10,6 +10,7 @@ uint8_t click_wait(void)
     while (mouse_button == 0) {
         mouse_poll();
         cursor_move(mouse_position.x, mouse_position.y);
+        help_follow();
         key = key_poll_as_mouse();
         if (key) {
             last_key = key;

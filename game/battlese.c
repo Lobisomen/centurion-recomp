@@ -229,5 +229,6 @@ int16_t battle_armies_create(uint16_t legion)
     battle_units_add(enemy_army.cavalry, 150, 0, 1, 1, morale);
     battle_units_add(enemy_army.infantry, 500, 2, 1, 1, morale);
     battle_units_add(5, 5, 3, 1, 1, morale);
+    unit_box_begin();
     return -1;
 }

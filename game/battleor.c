@@ -11,12 +11,16 @@ int16_t battle_orders_take(void)
 
     ready = result = 0;
     mouse_poll();
-    screen_show_area(0, 0, 319, 199);
+    if (!unit_box_stays())
+        screen_show_area(0, 0, 319, 199);
     battle_draw_buttons();
     cursor_show();
+    help_open(NULL);
     while (ready == 0)
         if (click_wait() == 0) {
         if (last_key == 27) {
+            help_close();
+            unit_box_close();
             last_key = 0;
             return -1;
         }
@@ -27,6 +31,8 @@ int16_t battle_orders_take(void)
         last_key = 0;
         ready = -1;
     }
+    help_close();
+    unit_box_close();
     switch (battle_command()) {
     default:
         battle_orders_change();
@@ -93,6 +99,7 @@ int16_t battle_orders_change(void)
     if (unit && unit != 0xff && unit != 0xfe) {
         if (battle_units[unit].side) {
             battle_draw_unit_info(unit);
+            unit_box_keep();
             if (mouse_present)
                 click_end();
             else
@@ -103,6 +110,8 @@ int16_t battle_orders_change(void)
             battle_draw_orders(unit);
             hears = battle_unit_hears_commander(unit);
             click_end();
+            if (battle_units[unit].condition == 3 || !hears)
+                unit_box_keep();
             if (battle_units[unit].condition != 3 && hears) {
                 last_key = 0;
                 if (mouse_present == 0) {
@@ -240,7 +249,8 @@ int16_t battle_orders_change(void)
                     click_end();
                 else
                     last_key = key_wait();
-                screen_show_area(0, 0, 319, 199);
+                if (!unit_box_stays())
+                    screen_show_area(0, 0, 319, 199);
                 return -1;
             }
         }

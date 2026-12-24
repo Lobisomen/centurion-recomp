@@ -7,6 +7,7 @@
 
 enum { WIDE = 336, HIGH = 206, EDGE = 6, LEFT = 20, RIGHT = WIDE - LEFT, VALUES = 92 };
 enum { FIRST_ROW = 40, ROW = 23, BUTTON_HIGH = 15, GAP = 3, LETTERS_DOWN = 4, NOTE = 166, LINE = 11 };
+enum { FIRST_CLOSEST = 37, CLOSEST_ROW = 17 };      /* where there are more of them */
 enum { BAR_WIDE = 143, BAR_STEPS = 10, STEP_WIDE = 14 };
 enum { KEY_WIDE = 62 };
 
@@ -14,8 +15,8 @@ typedef enum { GENERAL, CONTROLS, EXTRAS, TABS, REBIND = TABS } Page;
 static const char *const tab_names[TABS] = { "General", "Controls", "Extras" };
 
 /* What can be clicked */
-typedef enum { A_TAB, A_GRAPHICS, A_SOUND, A_VOLUME, A_DISPLAY, A_FOLDER, A_SPEED, A_REBIND, A_SKIP, A_SAVE, A_FIX, A_SMOOTH, A_KEY, A_DEFAULTS,
-               AN_OK, A_CANCEL } Kind;
+typedef enum { A_TAB, A_GRAPHICS, A_SOUND, A_VOLUME, A_DISPLAY, A_FOLDER, A_SPEED, A_REBIND, A_SKIP, A_SAVE, A_FIX, A_SMOOTH, A_HELP,
+               A_KEY, A_DEFAULTS, AN_OK, A_CANCEL } Kind;
 typedef struct {
     Kind kind;
     int value;                                  /* what it chooses, if there are several of a kind */
@@ -183,10 +184,11 @@ static void add_switch(Kind kind, const char *name, bool on, int y)
 
 static void draw_extras(void)
 {
-    add_switch(A_SKIP, "Skip copy protection", draft.skip_question, FIRST_ROW);
-    add_switch(A_SAVE, "Save automatically every turn", draft.autosave, FIRST_ROW + ROW);
-    add_switch(A_FIX, "Fix original bugs", draft.fix_bugs, FIRST_ROW + 2 * ROW);
-    add_switch(A_SMOOTH, "Smooth mouse cursor", draft.smooth_cursor, FIRST_ROW + 3 * ROW);
+    add_switch(A_SKIP, "Skip copy protection", draft.skip_question, FIRST_CLOSEST);
+    add_switch(A_SAVE, "Autosave", draft.autosave, FIRST_CLOSEST + CLOSEST_ROW);
+    add_switch(A_FIX, "Fix original bugs", draft.fix_bugs, FIRST_CLOSEST + 2 * CLOSEST_ROW);
+    add_switch(A_SMOOTH, "Smooth mouse cursor", draft.smooth_cursor, FIRST_CLOSEST + 3 * CLOSEST_ROW);
+    add_switch(A_HELP, "Help texts", draft.help_texts, FIRST_CLOSEST + 4 * CLOSEST_ROW);
     draw_note("With all of these off, the\ngame plays like the original.");
 }
 
@@ -354,6 +356,9 @@ static void use(const Part *part)
         break;
     case A_SMOOTH:
         draft.smooth_cursor = part->value;
+        break;
+    case A_HELP:
+        draft.help_texts = part->value;
         break;
     case A_KEY:
         waiting = part->value;

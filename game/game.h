@@ -1063,6 +1063,22 @@ void cursor_pop(void);
 void cursor_set_shape(Sprite *shape);
 bool cursor_is_over_picture(void);
 
+/* unitbox.c */
+void unit_box_begin(void);
+void unit_box_draw(uint16_t unit);
+void unit_box_keep(void);
+bool unit_box_stays(void);
+void unit_box_close(void);
+
+/* help.c */
+enum { ALL_PROVINCES = 0xff };
+void help_set_province(uint8_t province);
+void help_open(Menu *for_menu);
+void help_close(void);
+void help_hide(void);
+void help_follow(void);
+void help_follow_item(uint16_t item);
+
 /* dialog.c */
 void message_show(char *text);
 void message_show_about(char *text, char *about);

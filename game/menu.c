@@ -9,11 +9,13 @@ uint16_t menu_choose(Menu *menu, uint16_t item)
     if (mouse_present) {
         cursor_push(1);
         click_end();
+        help_open(menu);
         while (chosen == 0x100)
             if (click_wait() == 1)
                 chosen = menu_item_at(menu, &mouse_position);
             else
                 chosen = menu_item_for_key(menu, last_key);
+        help_close();
         menu_draw_item(menu, chosen, -1);
         click_end();
         cursor_pop();
@@ -171,9 +173,11 @@ uint16_t menu_choose_by_key(Menu *menu, uint16_t item)
     uint16_t found;
 
     menu_draw_item(menu, item, -1);
+    help_open(menu);
     for (;;) {
         if (arrows_held && timer0_elapsed() >= 10) {
             timer0_start();
+            help_hide();
             menu_draw_item(menu, item, 0);
             if (arrows_held == 8 || arrows_held == 2) {
                 if (item == 0)
@@ -187,6 +191,7 @@ uint16_t menu_choose_by_key(Menu *menu, uint16_t item)
             if (arrow_repeats == 0)
                 arrows_held ^= arrow_last;
         }
+        help_follow_item(item);
         key = key_poll();
         switch (key) {
         case 0:
@@ -194,6 +199,7 @@ uint16_t menu_choose_by_key(Menu *menu, uint16_t item)
         default:
             found = menu_item_for_key(menu, key);
             if (found != 0x100) {
+                help_close();
                 menu_draw_item(menu, item, 0);
                 menu_draw_item(menu, found, -1);
                 return found;
@@ -203,6 +209,7 @@ uint16_t menu_choose_by_key(Menu *menu, uint16_t item)
         case 16:
         case ' ':
         case '+':
+            help_close();
             return item;
         }
     }

@@ -109,6 +109,20 @@ void tandy_page_register(uint8_t value)
     }
 }
 
+/* ---- Not on a real card: for something that is only there for a while */
+
+static uint8_t kept[PLANES][PLANE_SIZE];
+
+void display_keep(void)
+{
+    SDL_memcpy(kept, memory, sizeof kept);
+}
+
+void display_restore(void)
+{
+    SDL_memcpy(memory, kept, sizeof kept);
+}
+
 /* ---- The monitor */
 
 static void ega_row(int row, uint8_t *numbers)

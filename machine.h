@@ -50,6 +50,9 @@ bool cursor_is_smooth(int16_t x, int16_t y);     /* the cursor goes there. Wheth
 bool bugs_are_fixed(void);               /* whether the player wants the game without the mistakes that the original has */
 bool looks_are_fixed(void);             /* the same for mistakes that only change what the player sees: always here, but not when
                                          * the game is compared with the original */
+bool help_is_on(void);                  /* whether the player wants to see the boxes of game/help.c */
+void display_keep(void);                /* remember what is on the display card, and */
+void display_restore(void);             /* go back to that */
 bool question_is_skipped(void);         /* whether the player wants to do without the question from the manual */
 
 /* ---- The mouse driver: interrupt 33, functions 0 and 3 to 8. Those that return a number give the buttons which are

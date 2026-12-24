@@ -4,7 +4,8 @@
 #include <string.h>
 
 const Settings settings_default = {
-    .volume = 100, .mouse_speed = SPEED_NORMAL, .skip_question = true, .smooth_cursor = true,
+    .volume = 100, .mouse_speed = SPEED_NORMAL,
+    .skip_question = true, .smooth_cursor = true, .help_texts = true,
     .keys = { { SDL_SCANCODE_UP, false }, { SDL_SCANCODE_DOWN, false }, { SDL_SCANCODE_LEFT, false }, { SDL_SCANCODE_RIGHT, false },
               { SDL_SCANCODE_SPACE, false }, { SDL_SCANCODE_RETURN, false }, { SDL_SCANCODE_S, true }, { SDL_SCANCODE_F11, false },
               { SDL_SCANCODE_F1, false } }
@@ -67,6 +68,8 @@ static void read_setting(const char *name, const char *value)
         settings.fix_bugs = number_of_name(yes_no, value, settings.fix_bugs);
     else if (SDL_strcmp(name, "smooth_mouse_cursor") == 0)
         settings.smooth_cursor = number_of_name(yes_no, value, settings.smooth_cursor);
+    else if (SDL_strcmp(name, "help_texts") == 0)
+        settings.help_texts = number_of_name(yes_no, value, settings.help_texts);
     for (int i = 0; i < KEYS; i++)
         if (SDL_strcmp(name, key_names[i]) == 0)
             read_key(&settings.keys[i], value);
@@ -160,6 +163,8 @@ void settings_save(void)
         add(&text, "fix_original_bugs", yes_no[settings.fix_bugs]);
     if (settings.smooth_cursor != first->smooth_cursor)
         add(&text, "smooth_mouse_cursor", yes_no[settings.smooth_cursor]);
+    if (settings.help_texts != first->help_texts)
+        add(&text, "help_texts", yes_no[settings.help_texts]);
     for (int i = 0; i < KEYS; i++)
         if (settings.keys[i].key != first->keys[i].key || settings.keys[i].ctrl != first->keys[i].ctrl) {
             char name[64];
@@ -217,6 +222,11 @@ bool bugs_are_fixed(void)
 bool looks_are_fixed(void)
 {
     return true;
+}
+
+bool help_is_on(void)
+{
+    return settings.help_texts;
 }
 
 bool autosave_is_on(void)

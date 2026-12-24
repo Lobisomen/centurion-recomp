@@ -238,6 +238,10 @@ void battle_draw_unit_info(uint16_t unit)
     Point screen, end, corner;
     int16_t width, height, line_height;
 
+    if (help_is_on()) {
+        unit_box_draw(unit);
+        return;
+    }
     line_height = font.height + font.line_spacing;
     if (battle_units[unit].strength) {
         battle_cell_to_screen(&battle_units[unit].cell, &screen);
