@@ -127,7 +127,14 @@ uint64_t window_cursor_time(void)
 
 /* ---- The picture */
 
-/* Returns whether there is something new to see */
+/* If many pictures come after none, as when the player moves the mouse again, Windows can hold them up for as long as 50 ms. That was
+ * measured in a window, with Direct3D 11 and 12. So the window in front gets the same picture again and again, as from a VGA card. */
+static bool needs_pictures(void)
+{
+    return SDL_GetKeyboardFocus() == window && SDL_strcmp(SDL_GetRendererName(renderer), SDL_SOFTWARE_RENDERER) != 0;
+}
+
+/* Returns whether there is something to show */
 static bool draw(bool again)
 {
     const uint32_t *picture;
@@ -138,7 +145,7 @@ static bool draw(bool again)
         return again;
     }
     if (!monitor_picture(&picture) && !again && !cursor_has_moved())
-        return false;
+        return needs_pictures() && draw_screen();
     SDL_UpdateTexture(screen, NULL, picture, SCREEN_COLUMNS * sizeof *picture);
     return draw_screen();
 }
