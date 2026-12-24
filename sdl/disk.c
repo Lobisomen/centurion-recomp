@@ -44,22 +44,27 @@ static bool is_in(const char *folder, const char *name)
 
 /* ---- The folders */
 
-/* Everything that the program writes goes into the folder saves next to it. */
+/* Where the program is: its settings are beside it. */
 const char *disk_home(void)
 {
-    static char *home;
-
-    if (!home && SDL_asprintf(&home, "%ssaves\\", SDL_GetBasePath() ? SDL_GetBasePath() : "") < 0)
-        return "";
-    SDL_CreateDirectory(home);
-    return home;
+    return SDL_GetBasePath() ? SDL_GetBasePath() : "";
 }
 
-/* Not if the program is somewhere that only an administrator may write to, such as Program Files */
-bool disk_can_write(void)
+/* The folder saves there, for the saved games and what comes from floppy disks */
+const char *disk_saves(void)
+{
+    static char *saves;
+
+    if (!saves && SDL_asprintf(&saves, "%ssaves\\", disk_home()) < 0)
+        return "";
+    SDL_CreateDirectory(saves);
+    return saves;
+}
+
+static bool can_write_in(const char *folder)
 {
     char *path;
-    bool good = SDL_asprintf(&path, "%swrite.tmp", disk_home()) >= 0;
+    bool good = SDL_asprintf(&path, "%swrite.tmp", folder) >= 0;
 
     if (good) {
         good = SDL_SaveFile(path, "", 0);
@@ -69,12 +74,18 @@ bool disk_can_write(void)
     return good;
 }
 
+/* Not if the program is somewhere that only an administrator may write to, such as Program Files */
+bool disk_can_write(void)
+{
+    return can_write_in(disk_home()) && can_write_in(disk_saves());
+}
+
 void disk_use_copy(const char *folder)
 {
     SDL_free(folders[ORIGINAL]);
     folders[ORIGINAL] = SDL_strdup(folder);
     if (!folders[WRITTEN])
-        folders[WRITTEN] = SDL_strdup(disk_home());
+        folders[WRITTEN] = SDL_strdup(disk_saves());
 }
 
 const char *disk_copy(void)

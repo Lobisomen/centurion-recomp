@@ -77,7 +77,8 @@ void mouse_button_event(uint8_t button, bool down);
 
 /* disk.c */
 bool disk_can_write(void);
-const char *disk_home(void);            /* the folder for what the program writes; its name ends with \ */
+const char *disk_home(void);            /* the folder of the program; its name ends with \ */
+const char *disk_saves(void);           /* the folder saves in it, the same way */
 void disk_use_copy(const char *folder); /* where the files of the game are from now on */
 const char *disk_copy(void);
 bool disk_has(const char *name);        /* whether this file is there */

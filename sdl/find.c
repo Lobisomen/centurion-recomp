@@ -261,7 +261,7 @@ bool copy_find(int *count, char ***words)
 {
     bool good;
 
-    from_floppies = path_in(disk_home(), "floppies");
+    from_floppies = path_in(disk_saves(), "floppies");
     given.count = *count;
     given.words = *words;
     want_graphics(settings.graphics);

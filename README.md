@@ -27,7 +27,7 @@ The folder you choose can contain either:
 
 Your copy must be **version 1.00B, dated 29 May 1990**. The port reads its tables and texts from that exact version and does not accept any other.
 
-Your copy is never modified. Saved games and settings are stored in the `saves` folder next to `centurion.exe`. To keep them when you update, extract the new version over the old one, or copy the `saves` folder to the new place. From v0.2.1-alpha to v0.2.3-alpha, they were in `%APPDATA%\Centurion`.
+Your copy is never modified. Saved games are stored in the `saves` folder next to `centurion.exe`, and settings in `centurion.ini` beside it. To keep them when you update, extract the new version over the old one, or copy both to the new place. From v0.2.1-alpha to v0.2.3-alpha, they were in `%APPDATA%\Centurion`.
 
 Don't put the game in a folder where Windows won't let it write, such as `Program Files`.
 

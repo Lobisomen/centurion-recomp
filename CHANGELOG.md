@@ -6,10 +6,10 @@ The biggest update so far. Menus explain their choices, battles move smoothly, y
 
 To play, download the zip file below, extract `centurion.exe` and run it. You need your own copy of the DOS game, version 1.00B, dated 29 May 1990.
 
-**If you have played an older version**, move your saves and settings once:
+**If you have played an older version**, you can keep your saves and settings:
 
-1. Find the `saves` folder and `centurion.ini`. Up to v0.2.0-alpha, they are next to the old `centurion.exe`. From v0.2.1-alpha to v0.2.3-alpha, they are in `%APPDATA%\Centurion`. To open that folder, paste this path into the address bar of File Explorer.
-2. Put the `saves` folder next to the new `centurion.exe`, and `centurion.ini` into the `saves` folder.
+- **Up to v0.2.0-alpha:** replace the old `centurion.exe` with the new one. They stay where they are.
+- **From v0.2.1-alpha to v0.2.3-alpha:** move the `saves` folder and `centurion.ini` from `%APPDATA%\Centurion` to the folder of the new `centurion.exe`. To open the old folder, paste this path into the address bar of File Explorer.
 
 If you play from floppy disk images, the game asks for them once more.
 
@@ -26,7 +26,7 @@ If you play from floppy disk images, the game asks for them once more.
 
 ### Changed
 
-- **Saves and settings** are now in the `saves` folder next to `centurion.exe`. The game no longer uses `%APPDATA%`, so don't put it in a folder where Windows won't let it write, such as `Program Files`.
+- **Saves and settings** are next to `centurion.exe` again: saved games in the `saves` folder, settings in `centurion.ini`. The game no longer uses `%APPDATA%`, so don't put it in a folder where Windows won't let it write, such as `Program Files`.
 - The switch "Save automatically every turn" in Extras is now called **Autosave**. It works as before.
 
 ### Fixed
