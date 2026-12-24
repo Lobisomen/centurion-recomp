@@ -175,7 +175,7 @@ uint16_t menu_choose_by_key(Menu *menu, uint16_t item)
     menu_draw_item(menu, item, -1);
     help_open(menu);
     for (;;) {
-        if (arrows_held && timer0_elapsed() >= 10) {
+        if (arrows_held && timer0_elapsed() >= player_ticks(10)) {
             timer0_start();
             help_hide();
             menu_draw_item(menu, item, 0);

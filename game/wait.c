@@ -65,7 +65,7 @@ uint8_t key_poll_as_mouse(void)
             key = 0;
             break;
         }
-        if (arrows_held && timer0_elapsed() >= 2) {
+        if (arrows_held && timer0_elapsed() >= player_ticks(2)) {
             timer0_start();
             if (shift_keys & 0x14)
                 step_x = step_y = 1;

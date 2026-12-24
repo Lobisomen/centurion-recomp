@@ -25,7 +25,7 @@ uint16_t fleet_panel_key(Menu *menu)
     uint8_t key;
 
     do {
-        if (arrows_held && timer0_elapsed() >= 4) {
+        if (arrows_held && timer0_elapsed() >= player_ticks(4)) {
             timer0_start();
             if (arrows_held & 8)
                 item = 2;

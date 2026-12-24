@@ -3,8 +3,10 @@
 
 #include <string.h>
 
+const int game_speeds[GAME_SPEEDS] = { 50, 60, 70, 80, 90, GAME_SPEED_NORMAL, 125, 150, 175, 200 };
+
 const Settings settings_default = {
-    .volume = 100, .mouse_speed = SPEED_NORMAL,
+    .volume = 100, .mouse_speed = SPEED_NORMAL, .game_speed = GAME_SPEED_NORMAL,
     .skip_question = true, .smooth_cursor = true, .help_texts = true,
     .keys = { { SDL_SCANCODE_UP, false }, { SDL_SCANCODE_DOWN, false }, { SDL_SCANCODE_LEFT, false }, { SDL_SCANCODE_RIGHT, false },
               { SDL_SCANCODE_SPACE, false }, { SDL_SCANCODE_RETURN, false }, { SDL_SCANCODE_S, true }, { SDL_SCANCODE_F11, false },
@@ -37,6 +39,18 @@ static int in_steps(const char *value, int least, int most, int step, int otherw
     return (SDL_clamp(SDL_atoi(value), least, most) + step / 2) / step * step;
 }
 
+/* The nearest speed that the player could have chosen */
+static int game_speed_near(const char *value, int otherwise)
+{
+    int percent = SDL_clamp(SDL_atoi(value), game_speeds[0], game_speeds[GAME_SPEEDS - 1]), i = 0;
+
+    if (!SDL_isdigit(*value))
+        return otherwise;
+    while (i < GAME_SPEEDS - 1 && percent - game_speeds[i] > game_speeds[i + 1] - percent)
+        i++;
+    return game_speeds[i];
+}
+
 static void read_key(Shortcut *shortcut, const char *value)
 {
     bool ctrl = SDL_strncasecmp(value, CTRL, sizeof CTRL - 1) == 0;
@@ -60,6 +74,8 @@ static void read_setting(const char *name, const char *value)
         settings.borderless = number_of_name(display_names, value, settings.borderless);
     else if (SDL_strcmp(name, "mouse_speed") == 0)
         settings.mouse_speed = in_steps(value, SPEED_LEAST, SPEED_MOST, 20, settings.mouse_speed);
+    else if (SDL_strcmp(name, "game_speed") == 0)
+        settings.game_speed = game_speed_near(value, settings.game_speed);
     else if (SDL_strcmp(name, "skip_copy_protection") == 0)
         settings.skip_question = number_of_name(yes_no, value, settings.skip_question);
     else if (SDL_strcmp(name, "autosave") == 0)
@@ -155,6 +171,8 @@ void settings_save(void)
         add(&text, "display", display_names[settings.borderless]);
     if (settings.mouse_speed != first->mouse_speed)
         add_number(&text, "mouse_speed", settings.mouse_speed);
+    if (settings.game_speed != first->game_speed)
+        add_number(&text, "game_speed", settings.game_speed);
     if (settings.skip_question != first->skip_question)
         add(&text, "skip_copy_protection", yes_no[settings.skip_question]);
     if (settings.autosave != first->autosave)
@@ -222,6 +240,11 @@ bool bugs_are_fixed(void)
 bool looks_are_fixed(void)
 {
     return true;
+}
+
+uint16_t player_ticks(uint16_t ticks)
+{
+    return (uint16_t)((ticks * settings.game_speed + GAME_SPEED_NORMAL / 2) / GAME_SPEED_NORMAL);
 }
 
 bool help_is_on(void)

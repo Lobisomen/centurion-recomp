@@ -156,7 +156,7 @@ uint16_t fleet_panel_choose(Menu *menu)
             cursor_move(mouse_position.x, mouse_position.y);
             if (mouse_button == 0)
                 fleet_button_was_up = -1;
-            if (fleet_button_was_up || timer0_elapsed() >= 10) {
+            if (fleet_button_was_up || timer0_elapsed() >= player_ticks(10)) {
                 if (mouse_button) {
                     fleet_button_was_up = 0;
                     item = menu_item_at(menu, &mouse_position);

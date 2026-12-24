@@ -16,7 +16,9 @@ enum { GRAPHICS_VGA, GRAPHICS_EGA, GRAPHICS_TANDY, GRAPHICS_KINDS };
 enum { SOUND_ADLIB, SOUND_ROLAND, SOUND_TANDY, SOUND_SPEAKER, SOUND_KINDS };
 enum { KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_LEFT_CLICK, KEY_RIGHT_CLICK, KEY_SOUND, KEYS_OF_GAME,        /* the game has these */
        KEY_BORDERLESS = KEYS_OF_GAME, KEY_SETTINGS, KEYS };
-enum { SPEED_NORMAL = 100, SPEED_LEAST = 20, SPEED_MOST = 200 };
+enum { SPEED_NORMAL = 100, SPEED_LEAST = 20, SPEED_MOST = 200 };          /* of the mouse */
+enum { GAME_SPEED_NORMAL = 100, GAME_SPEEDS = 10 };
+extern const int game_speeds[GAME_SPEEDS];
 
 typedef struct {
     SDL_Scancode key;
@@ -25,7 +27,7 @@ typedef struct {
 
 typedef struct {
     int graphics, sound;                /* from the next start on */
-    int volume, mouse_speed;        /* percent */
+    int volume, mouse_speed, game_speed;        /* percent */
     bool borderless, skip_question, autosave, fix_bugs, smooth_cursor, help_texts;
     Shortcut keys[KEYS];
     char folder[2048];                  /* the player's copy of the game; "" if nothing was chosen */

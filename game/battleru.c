@@ -89,7 +89,7 @@ int16_t land_battle_run(uint16_t province, uint16_t legion, uint16_t invader)
         if (sound_on == 0xff) {
             timer_start(2);
             sound_play(battle_start_sound);
-            while (timer_elapsed(2) < 432)
+            while (timer_elapsed(2) < player_ticks(432))      /* the fanfare */
                 ;
         }
         sound_play(battle_sound);

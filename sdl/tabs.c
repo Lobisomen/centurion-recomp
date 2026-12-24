@@ -7,7 +7,7 @@
 
 enum { WIDE = 336, HIGH = 206, EDGE = 6, LEFT = 20, RIGHT = WIDE - LEFT, VALUES = 92 };
 enum { FIRST_ROW = 40, ROW = 23, BUTTON_HIGH = 15, GAP = 3, LETTERS_DOWN = 4, NOTE = 166, LINE = 11 };
-enum { FIRST_CLOSEST = 37, CLOSEST_ROW = 17 };      /* where there are more of them */
+enum { FIRST_CLOSER = 38, CLOSER_ROW = 20, FIRST_CLOSEST = 37, CLOSEST_ROW = 17 };      /* where there are more of them */
 enum { BAR_WIDE = 143, BAR_STEPS = 10, STEP_WIDE = 14 };
 enum { KEY_WIDE = 62 };
 
@@ -15,7 +15,7 @@ typedef enum { GENERAL, CONTROLS, EXTRAS, TABS, REBIND = TABS } Page;
 static const char *const tab_names[TABS] = { "General", "Controls", "Extras" };
 
 /* What can be clicked */
-typedef enum { A_TAB, A_GRAPHICS, A_SOUND, A_VOLUME, A_DISPLAY, A_FOLDER, A_SPEED, A_REBIND, A_SKIP, A_SAVE, A_FIX, A_SMOOTH, A_HELP,
+typedef enum { A_TAB, A_GRAPHICS, A_SOUND, A_VOLUME, A_GAME_SPEED, A_DISPLAY, A_FOLDER, A_SPEED, A_REBIND, A_SKIP, A_SAVE, A_FIX, A_SMOOTH, A_HELP,
                A_KEY, A_DEFAULTS, AN_OK, A_CANCEL } Kind;
 typedef struct {
     Kind kind;
@@ -146,19 +146,30 @@ static void draw_folder(int y)
     SDL_free(path);
 }
 
+static int game_speed_step(void)
+{
+    int i = 0;
+
+    while (i < GAME_SPEEDS - 1 && game_speeds[i] < draft.game_speed)
+        i++;
+    return i;
+}
+
 static void draw_general(void)
 {
     static const char *const graphics[] = { "VGA", "EGA", "Tandy" }, *const sounds[] = { "AdLib", "Roland", "Tandy", "PC speaker" },
                       *const displays[] = { "Windowed", "Borderless" };
-    char value[16] = "Off";
+    char value[16] = "Off", speed[16];
 
     if (draft.volume)
         SDL_snprintf(value, sizeof value, "%d%%", draft.volume);
-    add_choice(A_GRAPHICS, "Graphics", graphics, GRAPHICS_KINDS, draft.graphics, FIRST_ROW);
-    add_choice(A_SOUND, "Sound", sounds, SOUND_KINDS, draft.sound, FIRST_ROW + ROW);
-    add_bar(A_VOLUME, "Volume", draft.volume / 10, value, FIRST_ROW + 2 * ROW);
-    add_choice(A_DISPLAY, "Display", displays, 2, draft.borderless, FIRST_ROW + 3 * ROW);
-    draw_folder(FIRST_ROW + 4 * ROW);
+    add_choice(A_GRAPHICS, "Graphics", graphics, GRAPHICS_KINDS, draft.graphics, FIRST_CLOSER);
+    add_choice(A_SOUND, "Sound", sounds, SOUND_KINDS, draft.sound, FIRST_CLOSER + CLOSER_ROW);
+    add_bar(A_VOLUME, "Volume", draft.volume / 10, value, FIRST_CLOSER + 2 * CLOSER_ROW);
+    SDL_snprintf(speed, sizeof speed, "%d%%", draft.game_speed);
+    add_bar(A_GAME_SPEED, "Game speed", game_speed_step() + 1, speed, FIRST_CLOSER + 3 * CLOSER_ROW);
+    add_choice(A_DISPLAY, "Display", displays, 2, draft.borderless, FIRST_CLOSER + 4 * CLOSER_ROW);
+    draw_folder(FIRST_CLOSER + 5 * CLOSER_ROW);
     draw_note(problem ? problem : "Graphics, sound and folder\nchange after a restart.");
 }
 
@@ -319,6 +330,11 @@ static void set_speed(int percent)
     draft.mouse_speed = SDL_clamp(percent, SPEED_LEAST, SPEED_MOST);
 }
 
+static void set_game_speed(int step)
+{
+    draft.game_speed = game_speeds[SDL_clamp(step, 0, GAME_SPEEDS - 1)];
+}
+
 static void use(const Part *part)
 {
     problem = NULL;
@@ -371,6 +387,7 @@ static void use(const Part *part)
         finish(part->kind == AN_OK);
         break;
     case A_VOLUME:                              /* the bars; see drag */
+    case A_GAME_SPEED:
     case A_SPEED:
         break;
     }
@@ -386,13 +403,15 @@ static void drag(const Part *bar, float x)
     step = SDL_clamp(step, 0, BAR_STEPS);
     if (bar->kind == A_VOLUME)
         set_volume(10 * step);
+    else if (bar->kind == A_GAME_SPEED)
+        set_game_speed(step - 1);
     else
         set_speed(SPEED_LEAST * step);
 }
 
 static bool is_bar(const Part *part)
 {
-    return part->kind == A_VOLUME || part->kind == A_SPEED;
+    return part->kind == A_VOLUME || part->kind == A_GAME_SPEED || part->kind == A_SPEED;
 }
 
 static const Part *part_at(float x, float y)
@@ -456,6 +475,8 @@ static void key_pressed(const SDL_KeyboardEvent *key)
             set_volume(draft.volume + 10 * side);
         else if (part && part->kind == A_SPEED)
             set_speed(draft.mouse_speed + SPEED_LEAST * side);
+        else if (part && part->kind == A_GAME_SPEED)
+            set_game_speed(game_speed_step() + side);
         else
             move_focus(side);
         break;

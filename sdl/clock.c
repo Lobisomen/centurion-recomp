@@ -1,17 +1,23 @@
 /* Time. The game sets the timer of the PC so that it ticks after every 0x3FFF of its 1,193,182 counts in a second,
- * which makes 72.8 ticks a second. A VGA monitor shows 70 pictures in that time. */
+ * which makes 72.8 ticks a second. A VGA monitor shows 70 pictures in that time. If the player wants the game to be faster
+ * or slower, only these ticks are; the music has a clock of its own. */
 #include "pc.h"
 #include "../game/game.h"
 
-static const uint64_t TICK = TIMER_TICK * SDL_NS_PER_SECOND / TIMER_CLOCK, PICTURE = SDL_NS_PER_SECOND / 70;     /* nanoseconds */
+static const uint64_t PICTURE = SDL_NS_PER_SECOND / 70;     /* nanoseconds */
 
 static bool ticking;
 static uint64_t next_tick, next_look, next_picture, next_cursor;
 
+static uint64_t tick_time(void)
+{
+    return TIMER_TICK * SDL_NS_PER_SECOND / TIMER_CLOCK * GAME_SPEED_NORMAL / (uint64_t)settings.game_speed;
+}
+
 void timer_install(void)
 {
     ticking = true;
-    next_tick = SDL_GetTicksNS() + TICK;
+    next_tick = SDL_GetTicksNS() + tick_time();
 }
 
 void timer_restore(void)
@@ -23,14 +29,15 @@ void timer_restore(void)
  * notice. */
 static uint32_t ticks_since_last_time(uint64_t now)
 {
-    enum { LONGEST_GAP = 36 };
+    static const uint64_t LONGEST_GAP = SDL_NS_PER_SECOND / 2;
+    const uint64_t tick = tick_time();
     uint32_t ticks;
 
     if (now < next_tick)
         return 0;
-    ticks = (uint32_t)SDL_min((now - next_tick) / TICK + 1, UINT32_MAX);
-    next_tick += ticks * TICK;
-    return ticks > LONGEST_GAP ? 1 : ticks;
+    ticks = (uint32_t)SDL_min((now - next_tick) / tick + 1, UINT32_MAX);
+    next_tick += ticks * tick;
+    return ticks * tick > LONGEST_GAP ? 1 : ticks;
 }
 
 /* All that a waiting game can notice is a tick or something that the player does. If it asks very often without either,

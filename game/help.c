@@ -233,7 +233,7 @@ void help_follow_item(uint16_t item)
     if (item != pointed_at || !help_is_on()) {
         help_hide();
         pointed_at = item;
-    } else if (!shown && timer_ticks - since >= DELAY) {
+    } else if (!shown && timer_ticks - since >= player_ticks(DELAY)) {
         text = find(item, &title, &place);
         if (text)
             show(title, text, place);

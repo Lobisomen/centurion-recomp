@@ -50,6 +50,8 @@ bool cursor_is_smooth(int16_t x, int16_t y);     /* the cursor goes there. Wheth
 bool bugs_are_fixed(void);               /* whether the player wants the game without the mistakes that the original has */
 bool looks_are_fixed(void);             /* the same for mistakes that only change what the player sees: always here, but not when
                                          * the game is compared with the original */
+uint16_t player_ticks(uint16_t ticks);  /* how many ticks take as long now as these do at the usual speed of the game: for
+                                         * what follows the player's hand or the music, and not the game */
 bool help_is_on(void);                  /* whether the player wants to see the boxes of game/help.c */
 void display_keep(void);                /* remember what is on the display card, and */
 void display_restore(void);             /* go back to that */
