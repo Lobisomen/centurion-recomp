@@ -77,6 +77,7 @@ void ship_move(uint16_t ship)
             ship_fraction[ship].y = -ship_fraction[ship].y;
         ship_positions[ship].y += moved / 256;
         timer_start(timer);
+        ship_glide(ship, ship_move_delay[ship_speed[ship]] + 1);
     }
 }
 

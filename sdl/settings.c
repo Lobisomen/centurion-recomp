@@ -7,7 +7,7 @@ const int game_speeds[GAME_SPEEDS] = { 50, 60, 70, 80, 90, GAME_SPEED_NORMAL, 12
 
 const Settings settings_default = {
     .volume = 100, .mouse_speed = SPEED_NORMAL, .game_speed = GAME_SPEED_NORMAL,
-    .skip_question = true, .smooth_cursor = true, .help_texts = true,
+    .skip_question = true, .smooth_cursor = true, .help_texts = true, .smoother_animations = true,
     .keys = { { SDL_SCANCODE_UP, false }, { SDL_SCANCODE_DOWN, false }, { SDL_SCANCODE_LEFT, false }, { SDL_SCANCODE_RIGHT, false },
               { SDL_SCANCODE_SPACE, false }, { SDL_SCANCODE_RETURN, false }, { SDL_SCANCODE_S, true }, { SDL_SCANCODE_F11, false },
               { SDL_SCANCODE_F1, false } }
@@ -86,6 +86,8 @@ static void read_setting(const char *name, const char *value)
         settings.smooth_cursor = number_of_name(yes_no, value, settings.smooth_cursor);
     else if (SDL_strcmp(name, "help_texts") == 0)
         settings.help_texts = number_of_name(yes_no, value, settings.help_texts);
+    else if (SDL_strcmp(name, "smoother_animations") == 0)
+        settings.smoother_animations = number_of_name(yes_no, value, settings.smoother_animations);
     for (int i = 0; i < KEYS; i++)
         if (SDL_strcmp(name, key_names[i]) == 0)
             read_key(&settings.keys[i], value);
@@ -183,6 +185,8 @@ void settings_save(void)
         add(&text, "smooth_mouse_cursor", yes_no[settings.smooth_cursor]);
     if (settings.help_texts != first->help_texts)
         add(&text, "help_texts", yes_no[settings.help_texts]);
+    if (settings.smoother_animations != first->smoother_animations)
+        add(&text, "smoother_animations", yes_no[settings.smoother_animations]);
     for (int i = 0; i < KEYS; i++)
         if (settings.keys[i].key != first->keys[i].key || settings.keys[i].ctrl != first->keys[i].ctrl) {
             char name[64];
@@ -250,6 +254,11 @@ uint16_t player_ticks(uint16_t ticks)
 bool help_is_on(void)
 {
     return settings.help_texts;
+}
+
+bool animations_are_smooth(void)
+{
+    return settings.smoother_animations;
 }
 
 bool autosave_is_on(void)

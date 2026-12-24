@@ -38,14 +38,17 @@ void ships_fight(uint8_t roman_fleet, uint8_t enemy_fleet, uint16_t attackers)
                 ship_men[0] = subtract_floored(ship_men[0], enemies, 0);
             }
             draw_color = 9;
-            draw_filled(0, 0, 319, 185);
+            sea_draw(0, 0, 319, 185);
+            ships_glide_record();
             ship_draw(1);
             ship_draw(0);
             picture = random_below(3);
-            sprite_draw(smoke_sprites + picture, x, y);
+            sea_battle_draw(smoke_sprites + picture, x, y);
             naval_draw_status();
             screen_flip();
+            ships_glide_show();
         }
+    ships_glide_end();
     if (ship_men[0] == 0) {
         ship_condition[0] = 0;
         boarding_words[7] = boarding_words[3];
@@ -82,7 +85,7 @@ void ships_separate(uint16_t sunk)
         draw_color = 9;
         if (sunk == 3) {
             draw_to_hidden_screen();
-            draw_filled(0, 0, 319, 185);
+            sea_draw(0, 0, 319, 185);
         } else {
             if (sunk & 1) {
                 loser = 1;
@@ -109,11 +112,13 @@ void ships_separate(uint16_t sunk)
             }
             while (ready == 0) {
                 timer0_start();
-                draw_filled(0, 0, 319, 185);
+                sea_draw(0, 0, 319, 185);
+                ships_glide_record();
                 touching = rect_intersect(&outline, &hull, 0);
                 if (touching) {
                     ship_positions[winner].x += back_off_x[ship_heading[winner]];
                     ship_positions[winner].y += back_off_y[ship_heading[winner]];
+                    ship_glide(winner, 14);
                     if (--ship_oar_frame[winner] < 0)
                         ship_oar_frame[winner] = 6;
                     if (ship_oar_frame[winner] == 5)
@@ -130,16 +135,18 @@ void ships_separate(uint16_t sunk)
                 ship_draw(winner);
                 ship_draw(loser);
                 picture = random_below(3);
-                sprite_draw(smoke_sprites + picture, smoke_x, smoke_y);
+                sea_battle_draw(smoke_sprites + picture, smoke_x, smoke_y);
                 screen_flip();
+                ships_glide_show();
                 while (timer0_elapsed() < 14)
                     ;
             }
             ship_oar_frame[loser] = 6;
+            ships_glide_end();
             screen_save_scene();
             screen_flip_end();
             draw_to_hidden_screen();
-            draw_filled(0, 0, 319, 185);
+            sea_draw(0, 0, 319, 185);
             ship_draw(winner);
         }
     }

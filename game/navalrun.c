@@ -93,7 +93,8 @@ uint16_t naval_battle_run(uint8_t roman_fleet, uint8_t enemy_fleet)
             if (timer0_elapsed() > 2) {
                 timer0_start();
                 draw_color = 9;
-                draw_filled(0, 0, 319, 185);
+                sea_draw(0, 0, 319, 185);
+                ships_glide_record();
                 ships_draw();
                 attackers |= ship_lower_ramp(1);
                 attackers |= ship_lower_ramp(0);
@@ -102,6 +103,7 @@ uint16_t naval_battle_run(uint8_t roman_fleet, uint8_t enemy_fleet)
                 naval_draw_status();
                 naval_draw_totals(roman_fleet, enemy_fleet);
                 screen_flip();
+                ships_glide_show();
             }
             if (ship_condition[1] == 0 || ship_condition[0] == 0)
                 done = -1;
@@ -114,10 +116,11 @@ uint16_t naval_battle_run(uint8_t roman_fleet, uint8_t enemy_fleet)
                 escapes = retreat;
             } else if (escapes & 4) {
                 sound_play(13);
+                ships_glide_end();
                 screen_save_scene();
                 screen_flip_end();
                 draw_color = 9;
-                draw_filled(0, 0, 319, 185);
+                sea_draw(0, 0, 319, 185);
                 font = normal_font;
                 if (question_ask("The tides of battle sweep\nyour flag ships apart.\nDo you wish to re-engage?")) {
                     escapes = 0;
@@ -142,6 +145,7 @@ uint16_t naval_battle_run(uint8_t roman_fleet, uint8_t enemy_fleet)
         if (!(sunk & 2))
             fleets[enemy_fleet].ships[ship_type[0]]++;
         speed_name_time = 0;
+        ships_glide_end();
         naval_draw_status();
         screen_save_scene();
         ships_separate(sunk);
@@ -182,6 +186,7 @@ uint16_t naval_battle_run(uint8_t roman_fleet, uint8_t enemy_fleet)
         report_words[2] = fleet_names[enemy_fleet];
         report_words[4] = area_names[fleets[enemy_fleet].sea_zone];
         naval_report_show(sunk, escapes, result);
+        sea_end();
         naval_sounds_free();
     }
     cursor_pop();

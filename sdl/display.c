@@ -36,6 +36,34 @@ void vga_colors(const uint8_t *table)
         vga_color((uint8_t)i, table[0], table[1], table[2]);
 }
 
+/* ---- Not on a real card either: colors that go round by themselves */
+
+static struct {
+    uint8_t first, count;
+    uint32_t ticks, waited;
+} turning;
+
+void vga_colors_turn(uint8_t first, uint8_t count, uint16_t ticks)
+{
+    turning.first = first;
+    turning.count = count;
+    turning.ticks = ticks;
+    turning.waited = 0;
+}
+
+void display_tick(uint32_t ticks)
+{
+    if (!turning.ticks)
+        return;
+    for (turning.waited += ticks; turning.waited >= turning.ticks; turning.waited -= turning.ticks) {
+        uint32_t *color = &colors[turning.first], last = color[turning.count - 1];
+
+        SDL_memmove(color + 1, color, (turning.count - 1U) * sizeof *color);
+        *color = last;
+        changed = true;
+    }
+}
+
 /* What the BIOS sets with a new mode: first the 16 colors of the EGA, with one bit each for red, green, blue and light.
  * Dark yellow has less green, which makes it brown. Then come 16 grays. The other colors of a VGA are only there after
  * the game has set them. */
@@ -174,12 +202,12 @@ bool monitor_picture(const uint32_t **picture)
     return any;
 }
 
-/* ---- The smooth cursor. Its pixels are as sprite_draw explains. */
+/* ---- Sprites that the window draws. Their pixels are as sprite_draw explains. */
 
-static uint32_t cursor_pixel(int column, int row)
+static uint32_t sprite_pixel(const Sprite *sprite, int column, int row)
 {
-    const uint8_t *bytes = cursor_shape->pixels + row * cursor_shape->row_bytes;
-    int plane_size = cursor_shape->height * cursor_shape->row_bytes, number = 0;
+    const uint8_t *bytes = sprite->pixels + row * sprite->row_bytes;
+    int plane_size = sprite->height * sprite->row_bytes, number = 0;
 
     if (graphics_display == EGA) {
         for (int plane = 0; plane <= PLANES; plane++)
@@ -187,9 +215,16 @@ static uint32_t cursor_pixel(int column, int row)
         return number >> PLANES ? 0xFF000000 | colors[number & 15] : 0;
     }
     number = column % 2 ? bytes[column / 2] & 15 : bytes[column / 2] >> 4;
-    if (number == cursor_shape->transparent)
+    if (number == sprite->transparent)
         return 0;
-    return 0xFF000000 | colors[graphics_display == TANDY ? number : picture_palettes[cursor_shape->palette][number]];
+    return 0xFF000000 | colors[graphics_display == TANDY ? number : picture_palettes[sprite->palette][number]];
+}
+
+static void sprite_pixels(const Sprite *sprite, uint32_t *pixels, int wide)
+{
+    for (int row = 0; row < sprite->height; row++)
+        for (int column = 0; column < sprite->width; column++)
+            pixels[(row + 1) * wide + column + 1] = sprite_pixel(sprite, column, row);
 }
 
 bool monitor_cursor(uint32_t pixels[CURSOR_ROOM][CURSOR_ROOM])
@@ -197,8 +232,18 @@ bool monitor_cursor(uint32_t pixels[CURSOR_ROOM][CURSOR_ROOM])
     if (!cursor_shape || !cursor_shape->pixels || cursor_shape->width > CURSOR_ROOM - 2 || cursor_shape->height > CURSOR_ROOM - 2)
         return false;
     SDL_memset(pixels, 0, CURSOR_ROOM * sizeof *pixels);
-    for (int row = 0; row < cursor_shape->height; row++)
-        for (int column = 0; column < cursor_shape->width; column++)
-            pixels[row + 1][column + 1] = cursor_pixel(column, row);
+    sprite_pixels(cursor_shape, pixels[0], CURSOR_ROOM);
     return true;
+}
+
+uint32_t *monitor_sprite(const Sprite *sprite, int *wide, int *high)
+{
+    uint32_t *pixels;
+
+    *wide = sprite->width + 2;
+    *high = sprite->height + 2;
+    pixels = SDL_calloc((size_t)*wide * (size_t)*high, sizeof *pixels);
+    if (pixels)
+        sprite_pixels(sprite, pixels, *wide);
+    return pixels;
 }

@@ -24,6 +24,7 @@ void battle_interrupt(void)
     }
     if (stop) {
         keys_clear();
+        glide_end();
         screen_flip_end();
         battle_draw_background();
         battle_draw_units();
@@ -93,6 +94,8 @@ int16_t land_battle_run(uint16_t province, uint16_t legion, uint16_t invader)
                 ;
         }
         sound_play(battle_sound);
+        glide_begin_battle();
+        glide_from_line();
         while (battle_is_over() == 0) {
             battle_draw_clear();
             timer0_start();
@@ -118,7 +121,8 @@ int16_t land_battle_run(uint16_t province, uint16_t legion, uint16_t invader)
             battle_apply_losses();
             battle_draw_arrange();
             battle_draw_background();
-            battle_draw_units();
+            if (!glide_round())
+                battle_draw_units();
             screen_flip();
             timer0_wait(12);
             battle_interrupt();
@@ -135,6 +139,7 @@ int16_t land_battle_run(uint16_t province, uint16_t legion, uint16_t invader)
                         battle_units[unit].condition = 2;
             round++;
         }
+        glide_end();
         battle_pictures_free();
         screen_flip_end();
         won = battle_finish(province, legion);

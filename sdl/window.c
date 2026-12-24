@@ -12,6 +12,7 @@ static SDL_Texture *screen, *cursor;
 
 static bool make_screen(void)
 {
+    glide_forget();
     SDL_DestroyTexture(cursor);
     cursor = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, CURSOR_ROOM, CURSOR_ROOM);
     SDL_SetTextureScaleMode(cursor, SDL_SCALEMODE_PIXELART);
@@ -44,6 +45,7 @@ void window_draw_behind(int wide, int high)
     SDL_SetTextureColorMod(screen, 0x60, 0x60, 0x60);
     SDL_RenderTexture(renderer, screen, NULL, &place);
     SDL_SetTextureColorMod(screen, 0xFF, 0xFF, 0xFF);
+    glide_draw(renderer, &place, 0x60);
 }
 
 /* ---- The smooth cursor. It is as large as the one in the picture, but can be at every pixel of the window. */
@@ -102,6 +104,7 @@ static bool draw_screen(void)
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
     SDL_RenderClear(renderer);
     good = SDL_RenderTexture(renderer, screen, NULL, NULL);
+    glide_draw(renderer, &(SDL_FRect){ 0, 0, VIEW_WIDTH, VIEW_HEIGHT }, 0xFF);
     draw_cursor();
     return good;
 }
@@ -144,7 +147,7 @@ static bool draw(bool again)
             tabs_draw();
         return again;
     }
-    if (!monitor_picture(&picture) && !again && !cursor_has_moved())
+    if (!monitor_picture(&picture) && !again && !cursor_has_moved() && !glide_is_on())
         return needs_pictures() && draw_screen();
     SDL_UpdateTexture(screen, NULL, picture, SCREEN_COLUMNS * sizeof *picture);
     return draw_screen();

@@ -28,7 +28,7 @@ typedef struct {
 typedef struct {
     int graphics, sound;                /* from the next start on */
     int volume, mouse_speed, game_speed;        /* percent */
-    bool borderless, skip_question, autosave, fix_bugs, smooth_cursor, help_texts;
+    bool borderless, skip_question, autosave, fix_bugs, smooth_cursor, help_texts, smoother_animations;
     Shortcut keys[KEYS];
     char folder[2048];                  /* the player's copy of the game; "" if nothing was chosen */
 } Settings;
@@ -47,11 +47,18 @@ void tabs_draw(void);
 
 /* display.c - the picture on the monitor, as 0x00RRGGBB. Returns whether it is another one than the last time. */
 bool monitor_picture(const uint32_t **picture);
+void display_tick(uint32_t ticks);      /* so many ticks are over */
 
 /* The cursor of the game in the colors that the monitor shows, as 0xAARRGGBB, with one empty pixel around it. Returns
  * false if it is too large. */
 enum { CURSOR_ROOM = 34 };
 bool monitor_cursor(uint32_t pixels[CURSOR_ROOM][CURSOR_ROOM]);
+struct Sprite;
+uint32_t *monitor_sprite(const struct Sprite *sprite, int *wide, int *high);    /* the same for any sprite; for SDL_free */
+
+/* glide.c - the units of a land battle, while they glide. `seen` is the place of the screen, and `shade` is 0xFF for all their light. */
+bool glide_draw(SDL_Renderer *renderer, const SDL_FRect *seen, uint8_t shade);
+void glide_forget(void);                /* the textures are gone */
 
 /* keyboard.c, mouse.c */
 void keyboard_event(const SDL_KeyboardEvent *event);

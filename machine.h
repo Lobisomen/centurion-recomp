@@ -53,6 +53,10 @@ bool looks_are_fixed(void);             /* the same for mistakes that only chang
 uint16_t player_ticks(uint16_t ticks);  /* how many ticks take as long now as these do at the usual speed of the game: for
                                          * what follows the player's hand or the music, and not the game */
 bool help_is_on(void);                  /* whether the player wants to see the boxes of game/help.c */
+float tick_part(void);                  /* how much of the next tick is over, from 0 to 1 */
+bool animations_are_smooth(void);        /* whether the player wants them smoother than in the original; see game/sea.c and game/glide.c */
+void vga_colors_turn(uint8_t first, uint8_t count, uint16_t ticks);     /* from now on, every color takes the one before it when
+                                         * so many ticks are over, and the first one the last; 0 = they stay as they are */
 void display_keep(void);                /* remember what is on the display card, and */
 void display_restore(void);             /* go back to that */
 bool question_is_skipped(void);         /* whether the player wants to do without the question from the manual */

@@ -6,8 +6,9 @@
 void naval_scene_draw(uint8_t roman_fleet, uint8_t enemy_fleet)
 {
     timer_start_all();
+    ships_glide_begin();
     draw_color = 9;
-    draw_filled(0, 0, 319, 185);
+    sea_draw(0, 0, 319, 185);
     draw_color = COLOR_BLACK;
     draw_horizontal(0, 186, 319);
     draw_color = menu_color;

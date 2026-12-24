@@ -68,7 +68,7 @@ void flagships_sink(uint16_t sunk)
                 if (!rect_contains(shark_x[0], shark_y[0], &enemy_hull))
                     shark_draw(0);
                 if (sinking_picture_count[ship_type[1]] > number) {
-                    draw_filled(roman_hull.left, roman_hull.top, roman_hull.right, roman_hull.bottom);
+                    sea_draw(roman_hull.left, roman_hull.top, roman_hull.right, roman_hull.bottom);
                     sprite_draw(&roman[number], ship_positions[1].x, ship_positions[1].y);
                 } else
                     roman_done = -1;
@@ -78,7 +78,7 @@ void flagships_sink(uint16_t sunk)
                 if (!rect_contains(shark_x[1], shark_y[1], &roman_hull))
                     shark_draw(1);
                 if (sinking_picture_count[ship_type[0]] > number) {
-                    draw_filled(enemy_hull.left, enemy_hull.top, enemy_hull.right, enemy_hull.bottom);
+                    sea_draw(enemy_hull.left, enemy_hull.top, enemy_hull.right, enemy_hull.bottom);
                     sprite_draw(&enemy[number], ship_positions[0].x, ship_positions[0].y);
                 } else
                     enemy_done = -1;

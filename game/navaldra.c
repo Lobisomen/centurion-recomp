@@ -11,11 +11,11 @@ void ship_draw(uint16_t ship)
     heading = ship_heading[ship];
     frame = (int8_t)ship_oar_frame[ship] + oar_first_frame[heading];
     if (heading < 8)
-        sprite_draw(oar_sprites[0] + frame, x, y);
+        sea_battle_draw_on_ship(oar_sprites[0] + frame, x, y, ship);
     else
-        sprite_draw(oar_sprites[1] + frame - 56, x, y);
+        sea_battle_draw_on_ship(oar_sprites[1] + frame - 56, x, y, ship);
     sprites = ship_sprites[ship];
-    sprite_draw(&sprites[heading], x, y);
+    sea_battle_draw_on_ship(&sprites[heading], x, y, ship);
     if (ship_burning[ship])
         ship_burn(ship);
 }
@@ -33,23 +33,23 @@ void ships_draw(void)
     other_heading = ship_heading[other];
     other_frame = (int8_t)ship_oar_frame[other] + oar_first_frame[other_heading];
     if (other_heading < 8)
-        sprite_draw(oar_sprites[0] + other_frame, other_x, other_y);
+        sea_battle_draw_on_ship(oar_sprites[0] + other_frame, other_x, other_y, other);
     else
-        sprite_draw(oar_sprites[1] + other_frame - 56, other_x, other_y);
+        sea_battle_draw_on_ship(oar_sprites[1] + other_frame - 56, other_x, other_y, other);
     x = ship_positions[ramming_ship].x;
     y = ship_positions[ramming_ship].y;
     heading = ship_heading[ramming_ship];
     frame = (int8_t)ship_oar_frame[ramming_ship] + oar_first_frame[heading];
     if (heading < 8)
-        sprite_draw(oar_sprites[0] + frame, x, y);
+        sea_battle_draw_on_ship(oar_sprites[0] + frame, x, y, ramming_ship);
     else
-        sprite_draw(oar_sprites[1] + frame - 56, x, y);
+        sea_battle_draw_on_ship(oar_sprites[1] + frame - 56, x, y, ramming_ship);
     sprites = ship_sprites[other];
-    sprite_draw(&sprites[other_heading], other_x, other_y);
+    sea_battle_draw_on_ship(&sprites[other_heading], other_x, other_y, other);
     if (ship_burning[other])
         ship_burn(other);
     sprites = ship_sprites[ramming_ship];
-    sprite_draw(&sprites[heading], x, y);
+    sea_battle_draw_on_ship(&sprites[heading], x, y, ramming_ship);
     if (ship_burning[ramming_ship])
         ship_burn(ramming_ship);
 }
@@ -81,7 +81,8 @@ uint16_t ship_lower_ramp(uint16_t ship)
         }
         if (picture != 255) {
             x += ship_positions[ship].x;
-            sprite_draw(missile_sprites + picture, x, y += ship_positions[ship].y);
+            y += ship_positions[ship].y;
+            sea_battle_draw_on_ship(missile_sprites + picture, x, y, ship);
             x += ramp_end_x[(uint8_t)(picture - 58)];
             y += ramp_end_y[(uint8_t)(picture - 58)];
             reached = ship_contains(x, y, ship ^ 1);
@@ -140,10 +141,10 @@ void missiles_draw(uint16_t ship)
         frame = long_shot_frame[ship];
         if (long_shot_state[ship] != 1)
             frame += missile_heading[ship];
-        sprite_draw(missile_sprites + frame, missile_positions[ship].x, missile_positions[ship].y);
+        sea_battle_draw_shot(missile_sprites + frame, ship, 15, long_shot_state[ship] == 1 ? 0 : long_shot_steps[ship], 7);
     }
     if (close_shot_state[ship])
-        sprite_draw(missile_sprites + (int8_t)(missile_heading[ship + 2] + 32), missile_positions[ship + 2].x, missile_positions[ship + 2].y);
+        sea_battle_draw_shot(missile_sprites + (int8_t)(missile_heading[ship + 2] + 32), ship + 2, 6, close_shot_steps[ship], 9);
 }
 
 /* 5:cd75 - A burning ship loses one point of its condition every 16 pictures. */
@@ -154,7 +155,7 @@ void ship_burn(uint16_t ship)
         ship_condition[ship]--;
     if (++fire_frame[ship] >= 3)
         fire_frame[ship] = 0;
-    sprite_draw(missile_sprites + (int8_t)(fire_frame[ship] + 48), ship_positions[ship].x, ship_positions[ship].y);
+    sea_battle_draw_on_ship(missile_sprites + (int8_t)(fire_frame[ship] + 48), ship_positions[ship].x, ship_positions[ship].y, ship);
 }
 
 /* 5:d8c5 - Move a shark one pixel to the right. It comes up (frames 0 to 4), stays for a while and
@@ -162,7 +163,7 @@ void ship_burn(uint16_t ship)
 void shark_draw(uint16_t shark)
 {
     if (shark_sprites) {
-        draw_filled(shark_x[shark] - 5, shark_y[shark] - 3, shark_x[shark] + 4, shark_y[shark] + 2);
+        sea_draw(shark_x[shark] - 5, shark_y[shark] - 3, shark_x[shark] + 4, shark_y[shark] + 2);
         sprite_draw(shark_sprites + shark_frame[shark], ++shark_x[shark], shark_y[shark]);
         shark_frame[shark]++;
         if (shark_frame[shark] == 5) {

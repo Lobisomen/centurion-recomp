@@ -1063,14 +1063,56 @@ void cursor_pop(void);
 void cursor_set_shape(Sprite *shape);
 bool cursor_is_over_picture(void);
 
-/* unitbox.c */
+/* glide.c */
+enum { GLIDE_MOST = 36 };
+typedef struct {
+    const Sprite *sprite;
+    float x, y;                         /* of its hotspot, in columns and rows of the screen */
+} GlidePicture;
+void glide_begin_battle(void);
+void glide_from_line(void);
+void glide_note_unit(uint16_t unit);
+bool glide_round(void);
+void glide_end(void);
+bool glide_is_on(void);
+uint16_t glide_battle(void);
+int glide_pictures(GlidePicture pictures[GLIDE_MOST]);
+int16_t glide_rows(void);
+GlidePicture battle_draw_picture(uint16_t entry);
+void elephant_place(GlidePicture *picture, const BattleDraw *entry);
+bool enemies_are_barbarians(void);
+int marching_head(int direction, int pose);
+
+/* between.c */
+void between_prepare(void);
+const Sprite *picture_between(uint16_t picture);
+uint16_t picture_after(uint16_t picture);
+typedef struct {
+    const Sprite *between;              /* the picture between two others, or NULL */
+    float between_x, between_y;         /* its place, from that of the picture before */
+    float x, y;                         /* how much further the unit stands in the second picture, if both are drawn at the same place */
+} TurnStep;
+bool turn_between(uint16_t before, uint16_t now, TurnStep *step);
+
+/* shipglid.c */
+void ship_glide(uint16_t ship, uint16_t ticks);
+void ships_glide_begin(void);
+void ships_glide_record(void);
+void ships_glide_show(void);
+void ships_glide_end(void);
+void sea_battle_draw(const Sprite *sprite, int16_t x, int16_t y);
+void sea_battle_draw_on_ship(const Sprite *sprite, int16_t x, int16_t y, uint16_t ship);
+void sea_battle_draw_shot(const Sprite *sprite, uint16_t missile, int16_t step, int16_t left, uint8_t ticks);
+bool ships_glide(void);
+int ships_glide_pictures(GlidePicture pictures[GLIDE_MOST]);
+
+void sea_draw(int16_t left, int16_t top, int16_t right, int16_t bottom);
+void sea_end(void);
 void unit_box_begin(void);
 void unit_box_draw(uint16_t unit);
 void unit_box_keep(void);
 bool unit_box_stays(void);
 void unit_box_close(void);
-
-/* help.c */
 enum { ALL_PROVINCES = 0xff };
 void help_set_province(uint8_t province);
 void help_open(Menu *for_menu);

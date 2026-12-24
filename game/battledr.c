@@ -42,6 +42,7 @@ void battle_draw_add(uint16_t unit, uint16_t advance)
         battle_draw_list[battle_draw_count].step = battle_units[unit].step;
         battle_draw_list[battle_draw_count].animation = battle_units[unit].animation;
         battle_draw_count++;
+        glide_note_unit(unit);
         if (advance) {
             battle_units[unit].step++;
             if (battle_units[unit].step >= battle_animation_steps[battle_units[unit].animation])
@@ -74,31 +75,43 @@ void battle_draw_arrange(void)
         battle_draw_sort(battle_draw_order, 0, battle_draw_count - 1);
 }
 
-/* 2:baa2 */
-void battle_draw_units(void)
+/* What an entry of battle_draw_list looks like, and where */
+GlidePicture battle_draw_picture(uint16_t entry)
 {
+    GlidePicture found;
     Point screen;
     Sprite *sprites = 0;
     BattleCell cell;
     FrameOffset *offsets;
     uint16_t picture, file;
-    int16_t number;
     uint8_t step;
 
+    cell.row = battle_draw_list[entry].place;
+    cell.column = battle_draw_list[entry].place >> 8;
+    battle_cell_to_screen(&cell, &screen);
+    step = battle_draw_list[entry].step;
+    offsets = battle_frame_offsets[battle_draw_list[entry].animation];
+    picture = battle_draw_list[entry].picture;
+    for (file = 0; file < 7; file++)
+        if ((uint16_t)battle_pictures[file].first_picture <= picture) {
+            sprites = battle_pictures[file].sprites;
+            picture -= battle_pictures[file].first_picture;
+            break;
+        }
+    found = (GlidePicture){ sprites + picture, (float)(offsets[step].x + screen.x), (float)(offsets[step].y + screen.y - 4) };
+    elephant_place(&found, &battle_draw_list[entry]);
+    return found;
+}
+
+/* 2:baa2 */
+void battle_draw_units(void)
+{
+    int16_t number;
+
     for (number = 0; (uint16_t)number < battle_draw_count; number++) {
-        cell.row = battle_draw_list[battle_draw_order[number]].place;
-        cell.column = battle_draw_list[battle_draw_order[number]].place >> 8;
-        battle_cell_to_screen(&cell, &screen);
-        step = battle_draw_list[battle_draw_order[number]].step;
-        offsets = battle_frame_offsets[battle_draw_list[battle_draw_order[number]].animation];
-        picture = battle_draw_list[battle_draw_order[number]].picture;
-        for (file = 0; file < 7; file++)
-            if ((uint16_t)battle_pictures[file].first_picture <= picture) {
-                sprites = battle_pictures[file].sprites;
-                picture -= battle_pictures[file].first_picture;
-                break;
-            }
-        sprite_draw(sprites + picture, offsets[step].x + screen.x, offsets[step].y + screen.y - 4);
+        GlidePicture unit = battle_draw_picture(battle_draw_order[number]);
+
+        sprite_draw(unit.sprite, (int16_t)unit.x, (int16_t)unit.y);
     }
 }
 

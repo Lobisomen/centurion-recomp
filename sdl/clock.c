@@ -25,6 +25,15 @@ void timer_restore(void)
     ticking = false;
 }
 
+float tick_part(void)
+{
+    const uint64_t tick = tick_time(), now = SDL_GetTicksNS();
+
+    if (now >= next_tick)
+        return 1;
+    return 1 - (float)SDL_min(next_tick - now, tick) / (float)tick;
+}
+
 /* If nothing ran for a while, because somebody held the window with the mouse or the PC was asleep, the game does not
  * notice. */
 static uint32_t ticks_since_last_time(uint64_t now)
@@ -51,6 +60,7 @@ void let_time_pass(void)
 
     if (ticks) {
         timer_interrupt(ticks);
+        display_tick(ticks);
         asked = 0;
     } else if (ticking && ++asked > ENOUGH) {
         uint64_t until = next_cursor > now ? SDL_min(next_tick, next_cursor) : next_tick;
