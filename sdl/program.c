@@ -32,6 +32,10 @@ int main(int count, char *words[])
 {
     if (!instance_is_first())
         return EXIT_SUCCESS;
+    if (!disk_can_write()) {
+        window_show_message("The game can't save anything in its folder. Move it to another folder, for example in your Documents, and start it again.");
+        return EXIT_SUCCESS;
+    }
     settings_load();
     if (!copy_find(&count, &words))
         return EXIT_SUCCESS;

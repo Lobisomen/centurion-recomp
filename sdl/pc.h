@@ -76,6 +76,7 @@ void mouse_moved(float x, float y);     /* in columns and rows of the screen */
 void mouse_button_event(uint8_t button, bool down);
 
 /* disk.c */
+bool disk_can_write(void);
 const char *disk_home(void);            /* the folder for what the program writes; its name ends with \ */
 void disk_use_copy(const char *folder); /* where the files of the game are from now on */
 const char *disk_copy(void);

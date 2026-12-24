@@ -44,17 +44,29 @@ static bool is_in(const char *folder, const char *name)
 
 /* ---- The folders */
 
-/* Everything that the program writes goes into a folder of the player's account, %APPDATA%\Centurion. So a new version of the
- * program finds it too, wherever that is. */
+/* Everything that the program writes goes into the folder data next to it. */
 const char *disk_home(void)
 {
-    static const char *home;
+    static char *home;
 
-    if (!home)
-        home = SDL_GetPrefPath(NULL, "Centurion");
-    if (!home)
-        home = SDL_GetBasePath();
-    return home ? home : "";
+    if (!home && SDL_asprintf(&home, "%sdata\\", SDL_GetBasePath() ? SDL_GetBasePath() : "") < 0)
+        return "";
+    SDL_CreateDirectory(home);
+    return home;
+}
+
+/* Not if the program is somewhere that only an administrator may write to, such as Program Files */
+bool disk_can_write(void)
+{
+    char *path;
+    bool good = SDL_asprintf(&path, "%swrite.tmp", disk_home()) >= 0;
+
+    if (good) {
+        good = SDL_SaveFile(path, "", 0);
+        SDL_RemovePath(path);
+        SDL_free(path);
+    }
+    return good;
 }
 
 void disk_use_copy(const char *folder)
