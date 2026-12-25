@@ -348,6 +348,7 @@ void chariot_race_run(void)
         sound_play(3);
         timer0_start();
         timer0_wait(18);
+        keys_for_fight(FIGHT_RACE);
         while (race_over == 0) {
             timer0_start();
             drivers_decide();
@@ -369,6 +370,7 @@ void chariot_race_run(void)
                 screen_flip();
             race_draw_status(-1);
         }
+        keys_for_fight(FIGHT_NONE);
         race_sprites_free();
         heap_free(track_map);
         if (graphics_display == 6)

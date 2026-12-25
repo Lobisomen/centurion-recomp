@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Action bindings**: a new page under Controls in the settings shows the keys for the gladiator arena, the chariot race and naval battles, and lets you change them separately for each. An attack that takes two keys, such as Up+Left, can also have a single key of its own.
+
 ## v0.3.0-alpha
 
 The biggest update so far. Menus explain their choices, battles move smoothly, you can set the speed of the game, and saves and settings are now next to the program.

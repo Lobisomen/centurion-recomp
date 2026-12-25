@@ -11,11 +11,11 @@ enum { FIRST_CLOSER = 38, CLOSER_ROW = 20, FIRST_CLOSEST = 37, CLOSEST_ROW = 17 
 enum { BAR_WIDE = 143, BAR_STEPS = 10, STEP_WIDE = 14 };
 enum { KEY_WIDE = 62 };
 
-typedef enum { GENERAL, CONTROLS, EXTRAS, TABS, REBIND = TABS } Page;
+typedef enum { GENERAL, CONTROLS, EXTRAS, TABS, REBIND = TABS, IN_FIGHTS } Page;
 static const char *const tab_names[TABS] = { "General", "Controls", "Extras" };
 
 /* What can be clicked */
-typedef enum { A_TAB, A_GRAPHICS, A_SOUND, A_VOLUME, A_GAME_SPEED, A_DISPLAY, A_FOLDER, A_SPEED, A_REBIND, A_SKIP, A_SAVE, A_FIX, A_SMOOTH, A_HELP, A_SMOOTHER, AN_AI,
+typedef enum { A_TAB, A_GRAPHICS, A_SOUND, A_VOLUME, A_GAME_SPEED, A_DISPLAY, A_FOLDER, A_SPEED, A_REBIND, A_MOVES, A_FIGHT, A_MOVE, A_SKIP, A_SAVE, A_FIX, A_SMOOTH, A_HELP, A_SMOOTHER, AN_AI,
                A_KEY, A_DEFAULTS, AN_OK, A_CANCEL } Kind;
 typedef struct {
     Kind kind;
@@ -29,7 +29,8 @@ static SDL_Window *window;
 static SDL_Renderer *renderer;
 static float corner_x, corner_y;                /* of the box, in its own points */
 static Settings draft;
-static Shortcut keys_before[KEYS];
+static Shortcut keys_before[KEYS], moves_before[MOVES];
+static Fight fight = FIGHT_ARENA;               /* the one on the page for fights */
 static Page page;
 static const char *problem;                     /* instead of the note, in two lines */
 static int waiting;                             /* the key that is about to be chosen; -1 = none */
@@ -181,7 +182,48 @@ static void draw_controls(void)
     add_bar(A_SPEED, "Mouse speed", draft.mouse_speed / SPEED_LEAST, value, FIRST_ROW);
     add_label("Keyboard", FIRST_ROW + ROW);
     add_button(A_REBIND, 0, VALUES, FIRST_ROW + ROW, "Rebind keys...", false);
+    add_button(A_MOVES, 0, VALUES, FIRST_ROW + 2 * ROW, "Action bindings...", false);
     draw_note("Unless the speed is 100%, the\ncursor stays in the window.");
+}
+
+static void draw_key(Kind kind, int value, const char *name, int x, int y)
+{
+    char *shorter = stone_shorten(value == waiting ? "Press..." : name, KEY_WIDE - 6);
+
+    add_part(kind, value, x, y, KEY_WIDE, BUTTON_HIGH);
+    stone_button(x, y, KEY_WIDE, BUTTON_HIGH, shorter ? shorter : "", value == waiting);
+    SDL_free(shorter);
+}
+
+static void draw_fights(void)
+{
+    static const char HEADING[] = "A C T I O N   B I N D I N G S";
+    static const char *const names[] = { "Gladiator arena", "Chariot race", "Naval battle" };
+    enum { IN_FIRST_COLUMN = 4, FIRST_KEYS = 88, SECOND = 164, FIRST_MOVE = FIRST_ROW + ROW };
+    int x = LEFT, count = 0;
+
+    stone_heading(HEADING, (WIDE - font_width(HEADING)) / 2, 18);
+    stone_groove(LEFT, 32, RIGHT - LEFT);
+    for (int i = FIGHT_ARENA; i < FIGHTS; i++)
+        x = add_button(A_FIGHT, i, x, FIRST_ROW, names[i - FIGHT_ARENA], i == (int)fight);
+    for (int i = 0; i < MOVES; i++)
+        if (moves[i].fight == fight) {
+            bool first = count < IN_FIRST_COLUMN;
+            int y = FIRST_MOVE + ROW * (first ? count : count - IN_FIRST_COLUMN);
+            char name[130];
+
+            move_name(&draft, i, name, sizeof name);
+            stone_text(moves[i].label, first ? LEFT : SECOND, y + LETTERS_DOWN, BLACK);
+            draw_key(A_MOVE, i, name, first ? FIRST_KEYS : RIGHT - KEY_WIDE, y);
+            count++;
+        }
+    if (fight == FIGHT_RACE) {
+        stone_text("The mouse steers too. Click to", SECOND, FIRST_MOVE + 2 * ROW, BLACK);
+        stone_text("hit, both buttons to whip.", SECOND, FIRST_MOVE + 2 * ROW + LINE, BLACK);
+    }
+    if (problem)
+        stone_text(problem, SECOND, FIRST_MOVE + 3 * ROW + LETTERS_DOWN, RED);
+    add_button(A_DEFAULTS, 0, LEFT, NOTE + 5, "Reset to defaults", false);
 }
 
 static void add_switch(Kind kind, const char *name, bool on, int y)
@@ -224,14 +266,11 @@ static void draw_rebind(void)
     for (int i = 0; i < KEYS; i++) {
         bool first = i < IN_FIRST_COLUMN;
         int x = first ? 70 : RIGHT - KEY_WIDE, y = FIRST_ROW + ROW * (first ? i : i - IN_FIRST_COLUMN);
-        char name[64], *shorter;
+        char name[64];
 
         shortcut_name(draft.keys[i], name, sizeof name);
-        shorter = stone_shorten(i == waiting ? "Press..." : name, KEY_WIDE - 6);
         stone_text(names[i], first ? LEFT : SECOND, y + LETTERS_DOWN, BLACK);
-        add_part(A_KEY, i, x, y, KEY_WIDE, BUTTON_HIGH);
-        stone_button(x, y, KEY_WIDE, BUTTON_HIGH, shorter ? shorter : "", i == waiting);
-        SDL_free(shorter);
+        draw_key(A_KEY, i, name, x, y);
         letters |= is_letter(draft.keys[i]);
     }
     if (letters) {
@@ -258,7 +297,7 @@ void tabs_draw(void)
     stone_begin(renderer, corner_x, corner_y);
     part_count = 0;
     stone_box(EDGE, EDGE, WIDE - 2 * EDGE, HIGH - 2 * EDGE);
-    if (page != REBIND)
+    if (page < TABS)
         draw_tabs();
     stone_groove(LEFT, 157, RIGHT - LEFT);
     if (page == GENERAL)
@@ -267,8 +306,10 @@ void tabs_draw(void)
         draw_controls();
     else if (page == EXTRAS)
         draw_extras();
-    else
+    else if (page == REBIND)
         draw_rebind();
+    else
+        draw_fights();
     x = add_button(AN_OK, 0, x, NOTE + 5, "OK", true);
     add_button(A_CANCEL, 0, x, NOTE + 5, "Cancel", false);
 }
@@ -308,9 +349,11 @@ static void choose_graphics(int graphics)
 
 static void finish(bool good)
 {
-    if (page == REBIND) {
-        if (!good)
+    if (page >= TABS) {
+        if (!good && page == REBIND)
             SDL_memcpy(draft.keys, keys_before, sizeof draft.keys);
+        else if (!good)
+            SDL_memcpy(draft.moves, moves_before, sizeof draft.moves);
         go_to(CONTROLS);
         return;
     }
@@ -384,11 +427,24 @@ static void use(const Part *part)
     case AN_AI:
         draft.improved_ai = part->value;
         break;
+    case A_FIGHT:
+        fight = (Fight)part->value;
+        break;
     case A_KEY:
+    case A_MOVE:
         waiting = part->value;
         break;
+    case A_MOVES:
+        SDL_memcpy(moves_before, draft.moves, sizeof moves_before);
+        go_to(IN_FIGHTS);
+        break;
     case A_DEFAULTS:
-        SDL_memcpy(draft.keys, settings_default.keys, sizeof draft.keys);
+        if (page == REBIND)
+            SDL_memcpy(draft.keys, settings_default.keys, sizeof draft.keys);
+        else
+            for (int i = 0; i < MOVES; i++)
+                if (moves[i].fight == fight)
+                    SDL_zero(draft.moves[i]);
         break;
     case AN_OK:
     case A_CANCEL:
@@ -437,6 +493,38 @@ static bool has_name(SDL_Scancode key)
     return key != SDL_SCANCODE_UNKNOWN && SDL_GetScancodeFromName(SDL_GetScancodeName(key)) == key;
 }
 
+static void rebind_key(Shortcut wanted)
+{
+    for (int i = 0; i < KEYS; i++)
+        if (shortcut_is(draft.keys[i], wanted))
+            draft.keys[i] = draft.keys[waiting];
+    draft.keys[waiting] = wanted;
+}
+
+/* A move that gets its usual key back has none of its own. */
+static void set_move(int move, Shortcut wanted)
+{
+    draft.moves[move] = shortcut_is(wanted, move_usual_key(&draft, move)) ? (Shortcut){ SDL_SCANCODE_UNKNOWN, false } : wanted;
+}
+
+static void rebind_move(Shortcut wanted)
+{
+    const Shortcut before = move_key(&draft, waiting);
+    int other = -1;
+
+    for (int i = 0; i < MOVES; i++)
+        if (i != waiting && moves[i].fight == fight && shortcut_is(move_key(&draft, i), wanted))
+            other = i;
+    if (shortcut_is(wanted, draft.keys[KEY_SOUND]) || shortcut_is(wanted, draft.keys[KEY_BORDERLESS])
+        || shortcut_is(wanted, draft.keys[KEY_SETTINGS]) || (other >= 0 && before.key == SDL_SCANCODE_UNKNOWN)) {
+        problem = "That key is already in use.";        /* and there is no other one to change places with */
+        return;
+    }
+    if (other >= 0)
+        set_move(other, before);
+    set_move(waiting, wanted);
+}
+
 /* If the key does something else already, the two change places. */
 static void rebind(const SDL_KeyboardEvent *key)
 {
@@ -447,10 +535,10 @@ static void rebind(const SDL_KeyboardEvent *key)
     if (!has_name(key->scancode))
         return;
     if (key->scancode != SDL_SCANCODE_ESCAPE && !(key->mod & SDL_KMOD_ALT)) {
-        for (int i = 0; i < KEYS; i++)
-            if (draft.keys[i].key == wanted.key && draft.keys[i].ctrl == wanted.ctrl)
-                draft.keys[i] = draft.keys[waiting];
-        draft.keys[waiting] = wanted;
+        if (page == REBIND)
+            rebind_key(wanted);
+        else
+            rebind_move(wanted);
     }
     waiting = -1;
 }
@@ -458,7 +546,7 @@ static void rebind(const SDL_KeyboardEvent *key)
 static void move_focus(int step)
 {
     if (focus < 0)
-        focus = page == REBIND ? 0 : (int)page;
+        focus = page >= TABS ? 0 : (int)page;
     else
         focus = (focus + step + part_count) % part_count;
 }
@@ -504,7 +592,7 @@ static void key_pressed(const SDL_KeyboardEvent *key)
             use(part);
         break;
     default:
-        if (key->scancode == settings.keys[KEY_SETTINGS].key && !key->repeat && page != REBIND)
+        if (key->scancode == settings.keys[KEY_SETTINGS].key && !key->repeat && page < TABS)
             finish(false);
         break;
     }

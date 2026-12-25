@@ -16,6 +16,7 @@ enum { GRAPHICS_VGA, GRAPHICS_EGA, GRAPHICS_TANDY, GRAPHICS_KINDS };
 enum { SOUND_ADLIB, SOUND_ROLAND, SOUND_TANDY, SOUND_SPEAKER, SOUND_KINDS };
 enum { KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_LEFT_CLICK, KEY_RIGHT_CLICK, KEY_SOUND, KEYS_OF_GAME,        /* the game has these */
        KEY_BORDERLESS = KEYS_OF_GAME, KEY_SETTINGS, KEYS };
+enum { MOVES = 19, NO_KEY = -1 };
 enum { SPEED_NORMAL = 100, SPEED_LEAST = 20, SPEED_MOST = 200 };          /* of the mouse */
 enum { GAME_SPEED_NORMAL = 100, GAME_SPEEDS = 10 };
 extern const int game_speeds[GAME_SPEEDS];
@@ -30,6 +31,7 @@ typedef struct {
     int volume, mouse_speed, game_speed;        /* percent */
     bool borderless, skip_question, autosave, fix_bugs, smooth_cursor, help_texts, smoother_animations, improved_ai;
     Shortcut keys[KEYS];
+    Shortcut moves[MOVES];              /* SDL_SCANCODE_UNKNOWN = none of its own, but what `keys` has for it */
     char folder[2048];                  /* the player's copy of the game; "" if nothing was chosen */
 } Settings;
 
@@ -39,6 +41,22 @@ void settings_load(void);
 void settings_save(void);
 char **settings_words(int *count, char *words[]);       /* the words behind the name of the program, with the settings first */
 void shortcut_name(Shortcut shortcut, char *name, size_t size);
+
+/* moves.c - the keys in fights */
+typedef struct {
+    Fight fight;
+    const char *label, *name;           /* for the player, and in centurion.ini */
+    int key, with;                      /* what the game knows it by: one of `keys` or two at the same time; NO_KEY = none */
+} Move;
+extern const Move moves[MOVES];
+bool shortcut_is(Shortcut one, Shortcut other);
+Shortcut move_usual_key(const Settings *of, int move);  /* without one of its own; SDL_SCANCODE_UNKNOWN if it takes two */
+Shortcut move_key(const Settings *of, int move);
+void move_name(const Settings *of, int move, char *name, size_t size);
+int move_find(const SDL_KeyboardEvent *event);  /* in the fight that is going on; -1 = none */
+SDL_Scancode move_told(int move);       /* the keys that the game wants for it */
+SDL_Scancode move_told_with(int move);
+bool move_has_moved(const SDL_KeyboardEvent *event, int action);        /* whether this was a move that has another key now */
 
 /* tabs.c - the window for the settings. While it is open, the game waits. */
 extern bool tabs_open;

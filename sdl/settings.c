@@ -93,6 +93,9 @@ static void read_setting(const char *name, const char *value)
     for (int i = 0; i < KEYS; i++)
         if (SDL_strcmp(name, key_names[i]) == 0)
             read_key(&settings.keys[i], value);
+    for (int i = 0; i < MOVES; i++)
+        if (SDL_strcmp(name, moves[i].name) == 0)
+            read_key(&settings.moves[i], value);
 }
 
 static bool two_are_the_same(void)
@@ -157,6 +160,14 @@ static void add_number(char **text, const char *name, int value)
     add(text, name, digits);
 }
 
+static void add_key(char **text, const char *name, Shortcut key)
+{
+    char value[64];
+
+    SDL_snprintf(value, sizeof value, "%s%s", key.ctrl ? CTRL : "", SDL_GetScancodeName(key.key));
+    add(text, name, value);
+}
+
 /* If that does not work, the game has to be told again the next time. */
 void settings_save(void)
 {
@@ -192,12 +203,11 @@ void settings_save(void)
     if (settings.improved_ai != first->improved_ai)
         add(&text, "improved_ai", yes_no[settings.improved_ai]);
     for (int i = 0; i < KEYS; i++)
-        if (settings.keys[i].key != first->keys[i].key || settings.keys[i].ctrl != first->keys[i].ctrl) {
-            char name[64];
-
-            SDL_snprintf(name, sizeof name, "%s%s", settings.keys[i].ctrl ? CTRL : "", SDL_GetScancodeName(settings.keys[i].key));
-            add(&text, key_names[i], name);
-        }
+        if (!shortcut_is(settings.keys[i], first->keys[i]))
+            add_key(&text, key_names[i], settings.keys[i]);
+    for (int i = 0; i < MOVES; i++)
+        if (settings.moves[i].key != SDL_SCANCODE_UNKNOWN)
+            add_key(&text, moves[i].name, settings.moves[i]);
     if (path && text)
         SDL_SaveFile(path, text, SDL_strlen(text));
     SDL_free(text);

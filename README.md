@@ -85,6 +85,25 @@ The [changelog](CHANGELOG.md) describes them in more detail. It also lists the c
 
 All of them except Alt+Enter can be changed in the settings.
 
+In the arena, the race and naval battles, the keys do this:
+
+| Key | Gladiator arena | Chariot race | Naval battle |
+|---|---|---|---|
+| Left | Forward | Steer left | Turn left |
+| Right | Back | Steer right | Turn right |
+| Up | Block a slow attack | Whip the horses | Faster |
+| Down | Block a quick attack | Slow down | Slower |
+| Up+Left | Slow attack | Hit left | |
+| Up+Right | | Hit right | |
+| Down+Left | Quick attack | | |
+| Space | | | Long shot |
+| Enter | | | Boarding ramp |
+| R | | | Retreat |
+
+You can also race with the mouse: move it to steer, click left or right to hit on that side, and press both buttons to whip the horses.
+
+You can change these keys too, separately for each kind of fight: in the settings, open Controls and click "Action bindings...". An attack that takes two keys can also have a single key of its own.
+
 ### Options
 
 The original's command-line options still work, and you can combine them. They count more than the settings. For example, `centurion.exe tandy tn` gives you Tandy graphics and sound.

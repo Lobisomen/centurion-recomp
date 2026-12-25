@@ -21,6 +21,7 @@ void arena_fight(uint8_t opponent)
     crowd_mood = right_fighter.quality + left_fighter.quality + 2;
     draw_frame(79, 10, 234, 20, menu_color);
     arena_draw_crowd_mood(crowd_mood);
+    keys_for_fight(FIGHT_ARENA);
     while (over == 0) {
         key_poll();
         keys_clear();
@@ -123,6 +124,7 @@ void arena_fight(uint8_t opponent)
                 over = -1;
         }
     }
+    keys_for_fight(FIGHT_NONE);
     keys_clear();
     sound_stop();
 }

@@ -44,6 +44,8 @@ bool bios_key(uint8_t *character, uint8_t *number);     /* the next key; false i
 
 /* ---- Not in the original: for the settings of the port */
 void keyboard_for_text(bool on);        /* whether the player types a text now, so that every key is what is printed on it */
+typedef enum { FIGHT_NONE, FIGHT_ARENA, FIGHT_RACE, FIGHT_NAVAL, FIGHTS } Fight;
+void keys_for_fight(Fight fight);        /* the player can choose other keys for each kind of fight; see sdl/moves.c */
 bool autosave_is_on(void);              /* whether the game is saved every turn */
 bool file_replace(const char *name, const void *content, uint16_t size);     /* the old file stays if that fails */
 bool cursor_is_smooth(int16_t x, int16_t y);     /* the cursor goes there. Whether the window draws it, and not the game */

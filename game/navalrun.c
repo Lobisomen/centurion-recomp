@@ -65,6 +65,7 @@ uint16_t naval_battle_run(uint8_t roman_fleet, uint8_t enemy_fleet)
             ship_bearing[1] = heading_to(&ship_positions[1], &ship_positions[0]);
             ship_bearing[0] = ship_bearing[1] - 8;
             ship_bearing[0] &= 15;
+            keys_for_fight(FIGHT_NAVAL);
             retreat = naval_keys();
             enemy_ship_decide();
             ship_steer(1);
@@ -115,6 +116,7 @@ uint16_t naval_battle_run(uint8_t roman_fleet, uint8_t enemy_fleet)
                 done = -1;
                 escapes = retreat;
             } else if (escapes & 4) {
+                keys_for_fight(FIGHT_NONE);
                 sound_play(13);
                 ships_glide_end();
                 screen_save_scene();
@@ -131,6 +133,7 @@ uint16_t naval_battle_run(uint8_t roman_fleet, uint8_t enemy_fleet)
             } else if (escapes & 8)
                 done = -1;
         }
+        keys_for_fight(FIGHT_NONE);
         sound_play(13);
         if (ship_condition[1] == 0) {
             sunk |= 1;
