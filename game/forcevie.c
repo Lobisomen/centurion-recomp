@@ -73,8 +73,8 @@ void fleet_list_draw(uint8_t sea_zone, char *title)
             if (count > 3)
                 count = 3;
             force_menu.item_count = count;
-            force_list_area.bottom = force_menu.bottom = (count + 1) * line + y + 7;
-            screen_save_area(2, 0, 317, force_menu.bottom);
+            force_list_area.bottom = force_menu.area.bottom = (count + 1) * line + y + 7;
+            screen_save_area(2, 0, 317, force_menu.area.bottom);
             menu_draw(&force_menu, 2);
             text_color = COLOR_BLACK;
             text_draw("Triremes  Quinqueremes  Galleons   Legion   Status", 80, y);
@@ -142,8 +142,8 @@ void legion_list_draw(uint8_t province, char *title)
             if (count > 3)
                 count = 3;
             force_menu.item_count = count;
-            force_list_area.bottom = force_menu.bottom = (count + 1) * line + y + 7;
-            screen_save_area(2, 0, 317, force_menu.bottom);
+            force_list_area.bottom = force_menu.area.bottom = (count + 1) * line + y + 7;
+            screen_save_area(2, 0, 317, force_menu.area.bottom);
             menu_draw(&force_menu, 2);
             text_color = COLOR_BLACK;
             text_draw("Infantry   Cavalry     Courage      Status", 115, y);

@@ -53,8 +53,8 @@ void arena_run(void)
         arena_draw_gladiator(5, player_gladiator, -1);
         arena_draw_gladiator(3, opponent_gladiator, 0);
         sprites_free(gladiator_sprites);
-        fighter_sprites[0] = sprites_load(text_at(fighter_files_right[gladiators[player_gladiator].weapon]), &archive, 0);
-        fighter_sprites[1] = sprites_load(text_at(fighter_files_left[gladiators[opponent_gladiator].weapon]), &archive, 0);
+        fighter_sprites[0] = sprites_load(fighter_files_right[gladiators[player_gladiator].weapon], &archive, 0);
+        fighter_sprites[1] = sprites_load(fighter_files_left[gladiators[opponent_gladiator].weapon], &archive, 0);
         archive_close(&archive);
         sound_play(4);
         message_show("");

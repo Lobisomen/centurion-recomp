@@ -145,10 +145,7 @@ typedef struct {
     Rect area;
 } MenuItem;
 typedef struct Menu {
-    int16_t left;
-    int16_t top;
-    int16_t right;
-    int16_t bottom;
+    Rect area;
     int16_t text_color;
     MenuItem *items;
     char *title;
@@ -202,10 +199,7 @@ typedef struct DrawTarget {
     uint8_t *pixels;
     int16_t width;
     int16_t height;
-    int16_t left;
-    int16_t top;
-    int16_t right;
-    int16_t bottom;
+    Rect clip;
 } DrawTarget;
 typedef struct {
     uint8_t repeats;
@@ -288,16 +282,19 @@ typedef struct {
     uint8_t unused_05;
 } Commander;
 typedef struct {
-    uint8_t wandering;
-    uint8_t area;
-    int16_t nation;
+    uint16_t nation;
     uint16_t cavalry;
     uint16_t infantry;
     uint16_t active;
     uint8_t elephants;
     uint8_t discipline;
     uint8_t morale;
-    uint8_t unused_0d;
+    uint8_t unused_0b;
+} EnemyArmy;
+typedef struct {
+    uint8_t wandering;
+    uint8_t area;
+    EnemyArmy army;
 } Invader;
 typedef struct {
     char name[13];
@@ -322,17 +319,7 @@ typedef struct {
     uint8_t next_action;
 } BattleUnit;
 typedef struct {
-    uint16_t nation;
-    uint16_t cavalry;
-    uint16_t infantry;
-    uint16_t active;
-    uint8_t elephants;
-    uint8_t discipline;
-    uint8_t morale;
-    uint8_t unused_0b;
-} EnemyArmy;
-typedef struct {
-    uint16_t name;
+    char *name;
     uint16_t orders[UNIT_ORDER_COUNT];
     uint16_t charges_later;
 } BattlePlan;
@@ -366,7 +353,7 @@ typedef struct {
     uint16_t red, green, blue;
 } WaterColor;
 typedef struct {
-    uint16_t name;
+    char *name;
     uint8_t memory_chain;
     uint8_t unused_03;
     uint16_t loaded;
@@ -377,7 +364,7 @@ typedef struct {
     int16_t x;
 } ColumnHeading;
 typedef struct {
-    uint16_t name;
+    char *name;
     uint16_t archive;
 } SoundFile;
 typedef struct SoundSlot {
@@ -395,7 +382,7 @@ typedef struct Font {
     uint8_t wide;
 } Font;
 typedef struct {
-    uint16_t heading, names;
+    char *heading, *names;
 } Credit;
 
 /* Variables, in the order of their places in the original. data.c has their starting values. */
@@ -509,9 +496,9 @@ extern uint8_t talk_reputation_needed[27];
 extern uint8_t talk_tribute_limit[27];
 extern uint8_t answer_kinds[62];
 extern uint8_t answer_columns[62];
-extern uint16_t talk_answers[27];
+extern uint8_t *talk_answers[27];
 extern uint8_t talk_reaction_columns[27];
-extern uint16_t talk_reactions[27];
+extern uint8_t *talk_reactions[27];
 extern char *answer_texts[61];
 extern char *rebel_words[4];
 extern char talk_file[10];
@@ -554,8 +541,8 @@ extern char *save_disk_text;
 extern char *program_disk_text;
 extern char disk_name[3];
 extern char *leader_names[27];
-extern uint16_t wealth_names[4];
-extern uint16_t army_size_names[4];
+extern char *wealth_names[4];
+extern char *army_size_names[4];
 extern char *army_courage_names[4];
 extern uint8_t usual_tribute;
 extern Menu tribute_menu;
@@ -622,8 +609,8 @@ extern uint8_t formation_chances[6][4][5];
 extern uint8_t *enemy_plan_chances[6][5];
 extern char *battle_report_words[25];
 extern Point arena_corner;
-extern uint16_t fighter_files_right[2];
-extern uint16_t fighter_files_left[5];
+extern char *fighter_files_right[2];
+extern char *fighter_files_left[5];
 extern HallStripe hall_stripes[16];
 extern HallPart hall_parts[14];
 extern char *training_names[4];
@@ -636,8 +623,8 @@ extern Rect thumb_up_area;
 extern Rect thumb_down_area;
 extern uint8_t defeated_step_right[2];
 extern uint8_t defeated_step_left[5];
-extern uint16_t movements_right[2];
-extern uint16_t movements_left[5];
+extern MovementStep *movements_right[2];
+extern MovementStep *movements_left[5];
 extern uint8_t careful_moves[10];
 extern uint8_t mixed_moves[10];
 extern uint8_t crowd_sounds[3];

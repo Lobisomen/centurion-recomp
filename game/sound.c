@@ -94,7 +94,7 @@ uint8_t *load_file(uint16_t number)
 
     if (sound_present == 0 && number < 17)
         return 0;
-    strcpy(name, text_at(sound_files[number].name));
+    strcpy(name, sound_files[number].name);
     strcat(name, ".lzw");
     if (archive_open(sound_files[number].archive, &archive)) {
         if (archive_seek(name, &archive, &item) && item.entry->flags & 0x80) {

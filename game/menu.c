@@ -32,8 +32,8 @@ uint16_t menu_item_at(Menu *menu, Point *point)
 
     place = *point;
     if (rect_contains(place.x, place.y, (Rect *)menu)) {
-        place.x -= menu->left;
-        place.y -= menu->top;
+        place.x -= menu->area.left;
+        place.y -= menu->area.top;
         for (item = 0; item < menu->item_count; item++)
             if (rect_contains(place.x, place.y, &menu->items[item].area))
                 return item;
@@ -76,16 +76,16 @@ void menu_draw(Menu *menu, uint16_t background)
 
     cursor_push(0);
     if (background == 2)
-        draw_box(menu->left, menu->top, menu->right, menu->bottom, menu_color);
+        draw_box(menu->area.left, menu->area.top, menu->area.right, menu->area.bottom, menu_color);
     else if (background == 1)
-        draw_panel(menu->left, menu->top);
+        draw_panel(menu->area.left, menu->area.top);
     for (item = 0; item < menu->item_count; item++) {
         if (menu->items[item].disabled)
             text_color = 6;
         else
             text_color = menu->text_color;
-        text_draw(menu->items[item].text, menu->items[item].area.left + menu->left + 11,
-                  menu->items[item].area.top + menu->top);
+        text_draw(menu->items[item].text, menu->items[item].area.left + menu->area.left + 11,
+                  menu->items[item].area.top + menu->area.top);
     }
     if (menu->active)
         menu_draw_handles(menu);
@@ -100,9 +100,9 @@ void menu_draw_handles(Menu *menu)
 
     draw_color = COLOR_GRAY;
     for (item = 0; item < menu->item_count; item++) {
-        x = menu->items[item].area.left + menu->left;
-        top = menu->items[item].area.top + menu->top;
-        bottom = menu->items[item].area.bottom + menu->top - 1;
+        x = menu->items[item].area.left + menu->area.left;
+        top = menu->items[item].area.top + menu->area.top;
+        bottom = menu->items[item].area.bottom + menu->area.top - 1;
         if (mouse_present == 0)
             sprite_draw(menu_button_sprite, x, top + 1);
         else if (menu->one_handle == 0) {
@@ -113,9 +113,9 @@ void menu_draw_handles(Menu *menu)
         }
     }
     if (menu->one_handle && mouse_present) {
-        x = menu->items->area.left + menu->left;
-        top = menu->items->area.top + menu->top;
-        bottom = menu->items[(uint8_t)(menu->item_count - 1)].area.bottom + menu->top - 1;
+        x = menu->items->area.left + menu->area.left;
+        top = menu->items->area.top + menu->area.top;
+        bottom = menu->items[(uint8_t)(menu->item_count - 1)].area.bottom + menu->area.top - 1;
         for (line = 0; line < 3; line++) {
             x += 2;
             draw_line(x, top, x, bottom);
@@ -124,7 +124,7 @@ void menu_draw_handles(Menu *menu)
         draw_line(x - 5, bottom, x + 1, bottom);
     }
     text_color = menu->text_color ^ 15;
-    text_draw_centered(menu->title, (menu->right + menu->left) / 2, menu->top + 6);
+    text_draw_centered(menu->title, (menu->area.right + menu->area.left) / 2, menu->area.top + 6);
 }
 
 /* 0:581b - Show that the menu cannot be used now. Single handles stay. */
@@ -132,11 +132,11 @@ void menu_erase_handles(Menu *menu)
 {
     draw_color = menu_color;
     if (menu->one_handle)
-        draw_filled(menu->items->area.left + menu->left, menu->items->area.top + menu->top,
-                    menu->items->area.left + menu->left + 8,
-                    menu->items[(uint8_t)(menu->item_count - 1)].area.bottom + menu->top - 1);
+        draw_filled(menu->items->area.left + menu->area.left, menu->items->area.top + menu->area.top,
+                    menu->items->area.left + menu->area.left + 8,
+                    menu->items[(uint8_t)(menu->item_count - 1)].area.bottom + menu->area.top - 1);
     text_color = 6;
-    text_draw_centered(menu->title, (menu->right + menu->left) / 2, menu->top + 6);
+    text_draw_centered(menu->title, (menu->area.right + menu->area.left) / 2, menu->area.top + 6);
 }
 
 /* 0:587f - Draw the text of an item again, for example when another one is selected. */
@@ -155,8 +155,8 @@ void menu_draw_item(Menu *menu, uint16_t item, int16_t selected)
             draw_color = COLOR_GRAY;
             text_color = COLOR_WHITE;
         }
-        x = menu->items[item].area.left + menu->left;
-        y = menu->items[item].area.top + menu->top;
+        x = menu->items[item].area.left + menu->area.left;
+        y = menu->items[item].area.top + menu->area.top;
         text_draw(menu->items[item].text, x + 11, y);
         if (mouse_present == 0)
             draw_filled(x + 2, y + 3, x + 6, y + 5);

@@ -39,7 +39,7 @@ void sprite_draw(const Sprite *sprite, int16_t x, int16_t y)
     whole.right = whole.left + sprite->width - 1;
     whole.top = y - sprite->hotspot_y;
     whole.bottom = whole.top + sprite->height - 1;
-    if (!rect_intersect(&whole, (Rect *)&draw_target.left, &seen))
+    if (!rect_intersect(&whole, &draw_target.clip, &seen))
         return;
     for (int row = seen.top; row <= seen.bottom; row++) {
         const uint8_t *from = sprite->pixels + (row - whole.top) * sprite->row_bytes;

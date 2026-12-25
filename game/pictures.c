@@ -83,7 +83,7 @@ int16_t read_background(uint16_t number, Archive *archive)
         background_files[last].memory_chain = number;
         background_files[last].loaded = 0;
     } while (last != other);
-    if (archive_seek(text_at(background_files[number].name), archive, &item)) {
+    if (archive_seek(background_files[number].name, archive, &item)) {
         surface = background_files[number].surface;
         dos_read(archive->file, &picture, 10, &done);
         if (item.entry->flags & 0x80) {
@@ -106,7 +106,7 @@ int16_t read_background(uint16_t number, Archive *archive)
         else
             block = background_memory;
         if (block == 0) {
-            message_show_about(text_at(background_files[number].name), no_dos_memory_text);
+            message_show_about(background_files[number].name, no_dos_memory_text);
             return 0;
         }
         surface->pixels = place = block;
@@ -124,13 +124,13 @@ int16_t read_background(uint16_t number, Archive *archive)
         if (graphics_display == 4) {
             picture.pixels = large_block_reserve((uint16_t)((picture.height * ((uint16_t)(picture.width + 7) >> 3) + 3) * 5) >> 4);
             if (picture.pixels == 0) {
-                message_show_about(text_at(background_files[number].name), no_dos_memory_text);
+                message_show_about(background_files[number].name, no_dos_memory_text);
                 large_block_free(block);
                 return 0;
             }
             ega_backgrounds_start -= (uint32_t)surface->row_bytes * surface->height;
             if (ega_backgrounds_start < 0x4000) {
-                message_show_about(text_at(background_files[number].name), ":No EGA Memory");
+                message_show_about(background_files[number].name, ":No EGA Memory");
                 return 0;
             }
             surface->pixels = visible_screen.pixels + ega_backgrounds_start;

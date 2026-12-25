@@ -9,7 +9,7 @@ int16_t invaders_fight_at_sea(uint8_t sea_zone, uint8_t fleet)
     uint16_t invader;
 
     for (invader = 0; invader < 11; invader++)
-        if (invaders[invader].active && invaders[invader].area == sea_zone) {
+        if (invaders[invader].army.active && invaders[invader].area == sea_zone) {
             invasion_announce(invader, sea_zone, 0, fleet_names[fleet]);
             program_disk_wait();
             invader_embark(invader);
@@ -29,11 +29,11 @@ int16_t invaders_fight_on_land(uint16_t province, uint16_t legion)
     uint16_t invader;
 
     for (invader = 0; invader < 11; invader++)
-        if (invaders[invader].active && invaders[invader].area == province) {
+        if (invaders[invader].army.active && invaders[invader].area == province) {
             invasion_announce(invader, province, legions[legion].number, legions[legion].name);
             program_disk_wait();
             if (land_battle_run(province, legion, invader))
-                invaders[invader].active = 0;
+                invaders[invader].army.active = 0;
             else
                 won = 0;
         }
@@ -46,7 +46,7 @@ void invasion_announce(uint16_t invader, uint16_t area, uint16_t number, char *n
 {
     uint16_t part;
 
-    invasion_words[1] = area_names[invaders[invader].nation];
+    invasion_words[1] = area_names[invaders[invader].army.nation];
     invasion_words[3] = area_names[area];
     roman_numeral(number);
     invasion_words[6] = name;
@@ -96,7 +96,7 @@ void invader_advance(uint16_t invader)
         }
         area = choices[random_below(count)];
     } else {
-        invaders[invader].active = 0;
+        invaders[invader].army.active = 0;
         return;
     }
     if (area < 27) {
@@ -111,13 +111,13 @@ void invader_advance(uint16_t invader)
                 invasion_announce(invader, area, legions[link].number, legions[link].name);
                 program_disk_wait();
                 if (land_battle_run(area, link, invader)) {
-                    invaders[invader].active = 0;
+                    invaders[invader].army.active = 0;
                     break;
                 }
             }
-        if (area == 0 && invaders[invader].active && provinces[area].status != 0) {
+        if (area == 0 && invaders[invader].army.active && provinces[area].status != 0) {
             strcpy(text, "The Marauding Army of ");
-            strcat(text, area_names[invaders[invader].nation]);
+            strcat(text, area_names[invaders[invader].army.nation]);
             strcat(text, "\nMeets the Roman Garrison");
             message_show(text);
             other = legions[12].commander;
@@ -129,10 +129,10 @@ void invader_advance(uint16_t invader)
             if (land_battle_run(0, 12, invader)) {
                 provinces[0].infantry = legions[12].infantry;
                 provinces[0].cavalry = legions[12].cavalry;
-                invaders[invader].active = 0;
+                invaders[invader].army.active = 0;
             }
         }
-        if (invaders[invader].active) {
+        if (invaders[invader].army.active) {
             for (link = 0; link < 12; link++)
                 if (legions[link].province == area)
                     legion_destroy(link);

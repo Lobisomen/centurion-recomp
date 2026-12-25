@@ -24,7 +24,7 @@ void race_step(void)
             draw_pixel(track_map[track_positions[chariot].shown].x, track_map[track_positions[chariot].shown].y);
         track_positions[chariot].shown = track_positions[chariot].now;
     }
-    *(Rect *)&draw_target.left = track_area;
+    draw_target.clip = track_area;
     track_marks_draw(-1);
     for (chariot = 0; chariot < 4; chariot++)
         if (chariots[chariot].racing) {
@@ -46,10 +46,10 @@ void race_step(void)
                     laps_changed = -1;
                     laps_driven++;
                     if (laps_driven == 2) {
-                        *(Rect *)&draw_target.left = whole_screen;
+                        draw_target.clip = whole_screen;
                         draw_color = COLOR_WHITE;
                         draw_pixel_line(120, 22, 120, 28);
-                        *(Rect *)&draw_target.left = track_area;
+                        draw_target.clip = track_area;
                     }
                 }
             }
@@ -71,7 +71,7 @@ void race_step(void)
             if (chariots[chariot].racing)
                 chariot_act(chariot, old_y);
         }
-    *(Rect *)&draw_target.left = whole_screen;
+    draw_target.clip = whole_screen;
     if (graphics_display != 6) {
         draw_to_visible_screen();
         screen_show_area(track_area.left, track_area.top, track_area.right, track_area.bottom);

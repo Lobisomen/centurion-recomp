@@ -102,8 +102,8 @@ void arena_place_fighters(uint8_t right, uint8_t left)
     right_fighter.quality = gladiators[right].quality;
     left_fighter.quality = gladiators[left].quality;
     right_fighter.step = left_fighter.step = 0;
-    right_fighter.movements = (MovementStep *)text_at(movements_right[gladiators[right].weapon]);
-    left_fighter.movements = (MovementStep *)text_at(movements_left[gladiators[left].weapon]);
+    right_fighter.movements = movements_right[gladiators[right].weapon];
+    left_fighter.movements = movements_left[gladiators[left].weapon];
     right_fighter.defeated_step = defeated_step_right[gladiators[right].weapon];
     left_fighter.defeated_step = defeated_step_left[gladiators[left].weapon];
     right_fighter.x = 192;

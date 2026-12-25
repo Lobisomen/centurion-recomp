@@ -172,7 +172,7 @@ int16_t naval_battle_round(uint8_t roman_fleet, uint8_t enemy_fleet)
     }
     legion = fleets[enemy_fleet].legion;
     if (legion != 255) {
-        enemy_men_total = invaders[legion].cavalry + invaders[legion].infantry;
+        enemy_men_total = invaders[legion].army.cavalry + invaders[legion].army.infantry;
         for (number = 0; number < enemy_men_total; number += 500)
             if (random_below(100) <= 5)
                 hits_on_romans++;
@@ -274,9 +274,9 @@ void enemy_fleet_lose_ships(uint8_t fleet)
     if (sunk) {
         campaign_totals.enemy_ships_sunk += sunk;
         if (enemy_men_total) {
-            ships = invaders[crew].cavalry;
-            infantry = invaders[crew].infantry;
-            elephants = invaders[crew].elephants;
+            ships = invaders[crew].army.cavalry;
+            infantry = invaders[crew].army.infantry;
+            elephants = invaders[crew].army.elephants;
             sunk = fleets[fleet].men_per_ship * sunk;
             elephants_lost = (uint16_t)((uint32_t)sunk * elephants) / enemy_men_total / 8;
             if (elephants_lost <= elephants)
@@ -285,7 +285,7 @@ void enemy_fleet_lose_ships(uint8_t fleet)
                 elephants_lost = elephants;
                 elephants = 0;
             }
-            invaders[crew].elephants = elephants;
+            invaders[crew].army.elephants = elephants;
             sunk -= elephants_lost;
             cavalry_lost = (uint16_t)((uint32_t)sunk * ships) / enemy_men_total / 4;
             if (cavalry_lost <= ships)
@@ -294,7 +294,7 @@ void enemy_fleet_lose_ships(uint8_t fleet)
                 cavalry_lost = ships;
                 ships = 0;
             }
-            invaders[crew].cavalry = ships;
+            invaders[crew].army.cavalry = ships;
             sunk -= cavalry_lost;
             if (sunk <= infantry)
                 infantry -= sunk;
@@ -302,7 +302,7 @@ void enemy_fleet_lose_ships(uint8_t fleet)
                 sunk = infantry;
                 infantry = 0;
             }
-            invaders[crew].infantry = infantry;
+            invaders[crew].army.infantry = infantry;
             campaign_totals.enemies_killed += (uint16_t)(sunk + elephants_lost + cavalry_lost);
         }
     }

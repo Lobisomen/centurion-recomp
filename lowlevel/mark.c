@@ -6,7 +6,7 @@
 void track_mark_draw(int16_t x, int16_t y, uint16_t looks)
 {
     enum { ROWS = 16, LEFT_COLOR = 0x52, RIGHT_COLOR = 0x56 };
-    int hidden = draw_target.top - y, left = draw_target.bottom - y;
+    int hidden = draw_target.clip.top - y, left = draw_target.clip.bottom - y;
 
     if (hidden >= ROWS || left <= 0 || x < 0 || x >= SCREEN_WIDTH - 1)
         return;

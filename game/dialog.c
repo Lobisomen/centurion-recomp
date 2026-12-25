@@ -35,21 +35,21 @@ int16_t question_ask(char *text)
     int16_t middle, height;
 
     cursor_push(0);
-    *(Rect *)&yes_no_menu = text_box(text, 74, 1, 159, 99);
-    middle = ((yes_no_menu.right += 7) - (yes_no_menu.left -= 7)) / 2;
+    yes_no_menu.area = text_box(text, 74, 1, 159, 99);
+    middle = ((yes_no_menu.area.right += 7) - (yes_no_menu.area.left -= 7)) / 2;
     yes_no_items[0].area.left = middle - 30;
     yes_no_items[0].area.right = middle - 2;
     yes_no_items[1].area.left = middle + 6;
     yes_no_items[1].area.right = middle + 30;
-    height = (yes_no_menu.bottom += 7) - (yes_no_menu.top -= 7);
+    height = (yes_no_menu.area.bottom += 7) - (yes_no_menu.area.top -= 7);
     yes_no_items[0].area.top = yes_no_items[1].area.top = height - 16;
     yes_no_items[0].area.bottom = yes_no_items[1].area.bottom = height - 6;
-    screen_save_area(yes_no_menu.left, yes_no_menu.top, yes_no_menu.right, yes_no_menu.bottom);
+    screen_save_area(yes_no_menu.area.left, yes_no_menu.area.top, yes_no_menu.area.right, yes_no_menu.area.bottom);
     menu_draw(&yes_no_menu, 2);
     text_color = COLOR_WHITE;
-    text_draw_centered(text, (yes_no_menu.right + yes_no_menu.left) / 2, yes_no_menu.top + 7);
+    text_draw_centered(text, (yes_no_menu.area.right + yes_no_menu.area.left) / 2, yes_no_menu.area.top + 7);
     answer = menu_choose(&yes_no_menu, 1);
-    screen_show_area(yes_no_menu.left, yes_no_menu.top, yes_no_menu.right, yes_no_menu.bottom);
+    screen_show_area(yes_no_menu.area.left, yes_no_menu.area.top, yes_no_menu.area.right, yes_no_menu.area.bottom);
     cursor_pop();
     return answer == 0;
 }

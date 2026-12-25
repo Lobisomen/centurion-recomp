@@ -5,7 +5,7 @@ void draw_pixel(int16_t x, int16_t y)
 {
     uint8_t *row, color = (uint8_t)draw_color;
 
-    if (y < draw_target.top || y > draw_target.bottom || x < draw_target.left || x > draw_target.right)
+    if (y < draw_target.clip.top || y > draw_target.clip.bottom || x < draw_target.clip.left || x > draw_target.clip.right)
         return;
     row = row_start(&draw_target, y);
     switch (graphics_display) {

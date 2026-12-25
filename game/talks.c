@@ -67,9 +67,9 @@ void scout_report_show(uint8_t province, Archive *archive)
         strcpy(file_buffer, "The wealth of ");
         strcat(file_buffer, area_names[province]);
         strcat(file_buffer, " is ");
-        strcat(file_buffer, text_at(wealth_names[min(provinces[province].wealth / 40, 3)]));
+        strcat(file_buffer, wealth_names[min(provinces[province].wealth / 40, 3)]);
         strcat(file_buffer, ", the army is ");
-        strcat(file_buffer, text_at(army_size_names[(uint16_t)(provinces[province].cavalry * 3 + provinces[province].infantry) / 2500]));
+        strcat(file_buffer, army_size_names[(uint16_t)(provinces[province].cavalry * 3 + provinces[province].infantry) / 2500]);
         strcat(file_buffer, " and the soldiers are known for their ");
         strcat(file_buffer, army_courage_names[provinces[province].morale / 25]);
         story_print(file_buffer, COLOR_BLACK, 0);

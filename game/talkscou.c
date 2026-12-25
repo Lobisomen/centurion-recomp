@@ -42,8 +42,8 @@ int16_t talks_hold(uint8_t province, uint8_t legion)
     done = joined = 0;
     shift = topic = 0;
     trust = reputation / 34;
-    reactions = (uint8_t *)text_at(talk_reactions[province]);
-    answer_list = (uint8_t *)text_at(talk_answers[province]);
+    reactions = talk_reactions[province];
+    answer_list = talk_answers[province];
     columns = talk_reaction_columns[province];
     if (provinces[province].unrest > 75 && trust)
         trust--;
@@ -66,7 +66,7 @@ int16_t talks_hold(uint8_t province, uint8_t legion)
         draw_color = menu_color;
         draw_filled(10, 151, 103, 197);
         for (item = 0; item < 4; item++)
-            sprite_draw(talk_window_sprites + item + 4, talk_menu.left, talk_menu.top);
+            sprite_draw(talk_window_sprites + item + 4, talk_menu.area.left, talk_menu.area.top);
         menu_draw(&talk_menu, 0);
         draw_to_visible_screen();
         screen_show_area(8, 151, 110, 198);

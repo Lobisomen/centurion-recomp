@@ -102,7 +102,7 @@ void map_draw_invaders(void)
     Sprite *sprite;
 
     for (number = 0; number < 11; number++)
-        if (invaders[number].active) {
+        if (invaders[number].army.active) {
             area = invaders[number].area;
             if (area < 27)
                 sprite = invader_sprite;

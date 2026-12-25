@@ -159,11 +159,11 @@ int16_t credit_show(Credit *credit, uint16_t ticks)
     int16_t pressed;
 
     pressed = 0;
-    window = text_box(text_at(credit->names), text_width(text_at(credit->heading)), 0, 159, 99);
+    window = text_box(credit->names, text_width(credit->heading), 0, 159, 99);
     text_color = COLOR_BLUE;
-    text_draw_centered(text_at(credit->heading), 159, 47);
+    text_draw_centered(credit->heading, 159, 47);
     text_color = COLOR_BLACK;
-    text_draw_centered(text_at(credit->names), 159, window.top);
+    text_draw_centered(credit->names, 159, window.top);
     draw_color = menu_color;
     timer_start(1);
     while (timer_elapsed(1) < ticks)

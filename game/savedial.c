@@ -90,7 +90,7 @@ uint16_t save_slot_choose(void)
     draw_to_hidden_screen();
     save_menu.title = choose_slot_text;
     menu_draw(&save_menu, MENU_IN_BOX);
-    *(Rect *)&draw_target.left = save_list_area;
+    draw_target.clip = save_list_area;
     text_color = COLOR_BLACK;
     for (line = 0; line < 9; line++)
         text_draw(save_slot_descriptions[line], 65, line * 10 + 63);
@@ -154,13 +154,13 @@ uint16_t save_game_choose(void)
         longer = save_menu;
         longer.items = items;
         longer.item_count++;
-        longer.bottom += LINE_HEIGHT;
+        longer.area.bottom += LINE_HEIGHT;
         menu = &longer;
     }
     menu_draw(menu, MENU_IN_BOX);
-    *(Rect *)&draw_target.left = save_list_area;
+    draw_target.clip = save_list_area;
     if (menu == &longer)
-        draw_target.bottom += LINE_HEIGHT;
+        draw_target.clip.bottom += LINE_HEIGHT;
     text_color = COLOR_BLACK;
     for (number = 0; number < 9; number++)
         text_draw(save_slot_descriptions[number], 65, number * 10 + 63);

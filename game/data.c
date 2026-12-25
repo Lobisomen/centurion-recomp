@@ -110,9 +110,9 @@ uint8_t talk_reputation_needed[27];
 uint8_t talk_tribute_limit[27];
 uint8_t answer_kinds[62];
 uint8_t answer_columns[62];
-uint16_t talk_answers[27];
+uint8_t *talk_answers[27];
 uint8_t talk_reaction_columns[27];
-uint16_t talk_reactions[27];
+uint8_t *talk_reactions[27];
 char *answer_texts[61];
 char *rebel_words[4];
 char talk_file[10];
@@ -155,8 +155,8 @@ char *save_disk_text;
 char *program_disk_text;
 char disk_name[3];
 char *leader_names[27];
-uint16_t wealth_names[4];
-uint16_t army_size_names[4];
+char *wealth_names[4];
+char *army_size_names[4];
 char *army_courage_names[4];
 uint8_t usual_tribute;
 Menu tribute_menu;
@@ -223,8 +223,8 @@ uint8_t formation_chances[6][4][5];
 uint8_t *enemy_plan_chances[6][5];
 char *battle_report_words[25];
 Point arena_corner;
-uint16_t fighter_files_right[2];
-uint16_t fighter_files_left[5];
+char *fighter_files_right[2];
+char *fighter_files_left[5];
 HallStripe hall_stripes[16];
 HallPart hall_parts[14];
 char *training_names[4];
@@ -237,8 +237,8 @@ Rect thumb_up_area;
 Rect thumb_down_area;
 uint8_t defeated_step_right[2];
 uint8_t defeated_step_left[5];
-uint16_t movements_right[2];
-uint16_t movements_left[5];
+MovementStep *movements_right[2];
+MovementStep *movements_left[5];
 uint8_t careful_moves[10];
 uint8_t mixed_moves[10];
 uint8_t crowd_sounds[3];
@@ -560,7 +560,7 @@ const struct place places[] = {
     { revolt_words, sizeof revolt_words / 3, 0x01C6, 3, "p" },
     { no_data_memory_text, sizeof no_data_memory_text / 16, 0x0220, 16, "b" },
     { no_dos_memory_text, sizeof no_dos_memory_text / 15, 0x0230, 15, "b" },
-    { background_files, sizeof background_files / 5, 0x0250, 5, "hbbhp" },
+    { background_files, sizeof background_files / 5, 0x0250, 5, "tbbhp" },
     { &archive_signature, sizeof archive_signature, 0x0294, 1, "w" },
     { disk_names, sizeof disk_names / 3, 0x0298, 3, "p" },
     { archive_names, sizeof archive_names / 10, 0x029E, 10, "p" },
@@ -641,7 +641,7 @@ const struct place places[] = {
     { &sound_driver_number, sizeof sound_driver_number, 0x3EEA, 1, "b" },
     { &sound_present, sizeof sound_present, 0x3EEC, 1, "h" },
     { &sound_playing, sizeof sound_playing, 0x3EEE, 1, "b" },
-    { sound_files, sizeof sound_files / 42, 0x3EF0, 42, "h" },
+    { sound_files, sizeof sound_files / 21, 0x3EF0, 21, "th" },
     { answer_kind_names, sizeof answer_kind_names / 17, 0x4028, 17, "p" },
     { answer_kind_keys, sizeof answer_kind_keys / 17, 0x404A, 17, "b" },
     { talk_items, sizeof talk_items / 3, 0x405C, 3, "pbbhhhh" },
@@ -651,9 +651,9 @@ const struct place places[] = {
     { talk_tribute_limit, sizeof talk_tribute_limit / 27, 0x40CA, 27, "b" },
     { answer_kinds, sizeof answer_kinds / 62, 0x40E6, 62, "b" },
     { answer_columns, sizeof answer_columns / 62, 0x4124, 62, "b" },
-    { talk_answers, sizeof talk_answers / 27, 0x42EC, 27, "h" },
+    { talk_answers, sizeof talk_answers / 27, 0x42EC, 27, "p" },
     { talk_reaction_columns, sizeof talk_reaction_columns / 27, 0x4322, 27, "b" },
-    { talk_reactions, sizeof talk_reactions / 27, 0x455A, 27, "h" },
+    { talk_reactions, sizeof talk_reactions / 27, 0x455A, 27, "p" },
     { answer_texts, sizeof answer_texts / 61, 0x4C92, 61, "p" },
     { rebel_words, sizeof rebel_words / 4, 0x4ECC, 4, "p" },
     { talk_file, sizeof talk_file / 10, 0x4EE4, 10, "b" },
@@ -696,8 +696,8 @@ const struct place places[] = {
     { &program_disk_text, sizeof program_disk_text, 0x5C4C, 1, "p" },
     { disk_name, sizeof disk_name / 3, 0x5C4E, 3, "b" },
     { leader_names, sizeof leader_names / 27, 0x5F1C, 27, "p" },
-    { wealth_names, sizeof wealth_names / 4, 0x5F52, 4, "h" },
-    { army_size_names, sizeof army_size_names / 4, 0x5F5A, 4, "h" },
+    { wealth_names, sizeof wealth_names / 4, 0x5F52, 4, "t" },
+    { army_size_names, sizeof army_size_names / 4, 0x5F5A, 4, "t" },
     { army_courage_names, sizeof army_courage_names / 4, 0x5F62, 4, "p" },
     { &usual_tribute, sizeof usual_tribute, 0x5FC0, 1, "b" },
     { &tribute_menu, sizeof tribute_menu, 0x6054, 1, "hhhhhmpbbh" },
@@ -721,7 +721,7 @@ const struct place places[] = {
     { archive_key, sizeof archive_key / 6, 0x6444, 6, "b" },
     { locked_name_lengths, sizeof locked_name_lengths / 7, 0x644A, 7, "b" },
     { title_lines, sizeof title_lines / 9, 0x6A5C, 9, "p" },
-    { credits, sizeof credits / 38, 0x6A6E, 38, "h" },
+    { credits, sizeof credits / 19, 0x6A6E, 19, "tt" },
     { title_water_colors, sizeof title_water_colors / 15, 0x6ABA, 15, "h" },
     { title_water_screen_colors, sizeof title_water_screen_colors / 5, 0x6AD8, 5, "h" },
     { &title_water_moved_at, sizeof title_water_moved_at, 0x6AE2, 1, "w" },
@@ -759,13 +759,13 @@ const struct place places[] = {
     { courage_colors, sizeof courage_colors / 4, 0x7544, 4, "h" },
     { &battle_plan_orders, sizeof battle_plan_orders, 0x76EA, 1, "p" },
     { formations, sizeof formations / 5, 0x76EC, 5, "p" },
-    { battle_plans, sizeof battle_plans / 125, 0x76F6, 125, "h" },
+    { battle_plans, sizeof battle_plans / 25, 0x76F6, 25, "thhhh" },
     { formation_chances, sizeof formation_chances / 120, 0x77F0, 120, "b" },
     { enemy_plan_chances, sizeof enemy_plan_chances / 30, 0x7986, 30, "p" },
     { battle_report_words, sizeof battle_report_words / 25, 0x7AD4, 25, "p" },
     { &arena_corner, sizeof arena_corner / 2, 0x7BC8, 2, "h" },
-    { fighter_files_right, sizeof fighter_files_right / 2, 0x7BCC, 2, "h" },
-    { fighter_files_left, sizeof fighter_files_left / 5, 0x7BD0, 5, "h" },
+    { fighter_files_right, sizeof fighter_files_right / 2, 0x7BCC, 2, "t" },
+    { fighter_files_left, sizeof fighter_files_left / 5, 0x7BD0, 5, "t" },
     { hall_stripes, sizeof hall_stripes / 16, 0x7BDA, 16, "hbb" },
     { hall_parts, sizeof hall_parts / 14, 0x7C1A, 14, "hhbb" },
     { training_names, sizeof training_names / 4, 0x7C6E, 4, "p" },
@@ -778,8 +778,8 @@ const struct place places[] = {
     { &thumb_down_area, sizeof thumb_down_area / 4, 0x7EC8, 4, "h" },
     { defeated_step_right, sizeof defeated_step_right / 2, 0x7ED0, 2, "b" },
     { defeated_step_left, sizeof defeated_step_left / 5, 0x7ED2, 5, "b" },
-    { movements_right, sizeof movements_right / 2, 0x7FE8, 2, "h" },
-    { movements_left, sizeof movements_left / 5, 0x7FEC, 5, "h" },
+    { movements_right, sizeof movements_right / 2, 0x7FE8, 2, "p" },
+    { movements_left, sizeof movements_left / 5, 0x7FEC, 5, "p" },
     { careful_moves, sizeof careful_moves / 10, 0x7FF6, 10, "b" },
     { mixed_moves, sizeof mixed_moves / 10, 0x8000, 10, "b" },
     { crowd_sounds, sizeof crowd_sounds / 3, 0x800A, 3, "b" },

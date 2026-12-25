@@ -160,7 +160,7 @@ int16_t battle_prepare(uint16_t province, uint16_t legion)
     battle_draw();
     screen_save_area(0, 0, 319, 199);
     for (number = 0; number < 4; number++)
-        battle_plan_menu.items[number].text = text_at(battle_plans[roman_formation][number].name);
+        battle_plan_menu.items[number].text = battle_plans[roman_formation][number].name;
     chances = enemy_plan_chances[tactics][enemy_formation];
     if (chances) {
         roll = random_below(100);

@@ -100,7 +100,7 @@ void naval_draw_status(void)
 {
     int16_t length;
 
-    visible_screen.bottom = hidden_screen.bottom = draw_target.bottom = 199;
+    visible_screen.clip.bottom = hidden_screen.clip.bottom = draw_target.clip.bottom = 199;
     if (ship_condition[0] <= 0) {
         ship_condition[0] = 0;
         ship_men[0] = 0;
@@ -129,7 +129,7 @@ void naval_draw_status(void)
         speed_name_time--;
         text_draw_centered(ship_speed_names[(int8_t)ship_speed_setting[1]], 159, 193);
     }
-    visible_screen.bottom = hidden_screen.bottom = draw_target.bottom = 185;
+    visible_screen.clip.bottom = hidden_screen.clip.bottom = draw_target.clip.bottom = 185;
 }
 
 /* 5:cd08 - Draw what a ship has fired. */
@@ -183,10 +183,10 @@ void naval_draw_totals(uint8_t roman_fleet, uint8_t enemy_fleet)
         roman_ship_total += fleets[roman_fleet].ships[type];
         enemy_ship_total += fleets[enemy_fleet].ships[type];
     }
-    visible_screen.bottom = hidden_screen.bottom = draw_target.bottom = 199;
+    visible_screen.clip.bottom = hidden_screen.clip.bottom = draw_target.clip.bottom = 199;
     draw_color = menu_color;
     text_color = COLOR_BLACK;
     text_draw_number_on_field(roman_ship_total, 174, 187, 25);
     text_draw_number_right_on_field(enemy_ship_total, 144, 187, 25);
-    visible_screen.bottom = hidden_screen.bottom = draw_target.bottom = 185;
+    visible_screen.clip.bottom = hidden_screen.clip.bottom = draw_target.clip.bottom = 185;
 }

@@ -27,9 +27,9 @@ void medics_play(void)
     horses = chariot_positions[3];
     place.x = chariot_positions[3].x + 9;
     place.y = chariot_positions[3].y + 29;
-    *(Rect *)&draw_target.left = track_area;
-    *(Rect *)&hidden_screen.left = track_area;
-    *(Rect *)&visible_screen.left = track_area;
+    draw_target.clip = track_area;
+    hidden_screen.clip = track_area;
+    visible_screen.clip = track_area;
     speed = chariots[3].speed * 8 / 75;
     steps = (170 - place.y) / 2 + 15;
     men.x = place.x - steps * 2 - 19;
@@ -101,8 +101,8 @@ void medics_play(void)
     }
     draw_to_visible_screen();
     track_draw();
-    *(Rect *)&draw_target.left = whole_screen;
-    *(Rect *)&hidden_screen.left = whole_screen;
-    *(Rect *)&visible_screen.left = whole_screen;
+    draw_target.clip = whole_screen;
+    hidden_screen.clip = whole_screen;
+    visible_screen.clip = whole_screen;
     keys_clear();
 }

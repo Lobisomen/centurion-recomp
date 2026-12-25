@@ -64,7 +64,7 @@ int16_t land_battle_run(uint16_t province, uint16_t legion, uint16_t invader)
         enemy_army.nation = province;
         enemy_army.active = -1;
     } else
-        enemy_army = *(EnemyArmy *)&invaders[invader].nation;
+        enemy_army = invaders[invader].army;
     if (enemy_army.active == 0) {
         cursor_pop();
         return -1;
@@ -144,7 +144,7 @@ int16_t land_battle_run(uint16_t province, uint16_t legion, uint16_t invader)
         screen_flip_end();
         won = battle_finish(province, legion);
         if (enemy_army.nation != province)
-            *(EnemyArmy *)&invaders[invader].nation = enemy_army;
+            invaders[invader].army = enemy_army;
         else if (won == 0) {
             provinces[province].cavalry = enemy_army.cavalry;
             provinces[province].elephants = enemy_army.elephants;
@@ -236,8 +236,8 @@ int16_t battle_finish(uint16_t province, uint16_t legion)
     battle_report_words[7] = legions[legion].name;
     battle_report_words[9] = area_names[enemy_army.nation];
     battle_report_words[11] = leader_names[enemy_army.nation];
-    battle_report_words[13] = text_at(battle_plans[enemy_formation][enemy_plan].name);
-    battle_report_words[15] = text_at(battle_plans[roman_formation][roman_plan].name);
+    battle_report_words[13] = battle_plans[enemy_formation][enemy_plan].name;
+    battle_report_words[15] = battle_plans[roman_formation][roman_plan].name;
     battle_report_words[17] = text_at(commanders[battle_commander].name);
     if (won) {
         battle_report_words[4] = battle_report_words[2];

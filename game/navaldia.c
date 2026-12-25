@@ -45,7 +45,7 @@ void naval_report_show(uint16_t sunk, uint16_t escapes, uint16_t result)
         report_words[7] = "You retreat to safety with your remaining ships.";
         break;
     }
-    visible_screen.bottom = hidden_screen.bottom = draw_target.bottom = 199;
+    visible_screen.clip.bottom = hidden_screen.clip.bottom = draw_target.clip.bottom = 199;
     font = normal_font;
     strcpy(file_buffer, report_words[0]);
     for (part = 1; part < 8; part++)
@@ -72,7 +72,7 @@ uint8_t flagship_choose(uint8_t fleet)
         }
     flagship_menu.item_count = count;
     if (count > 1) {
-        flagship_menu.bottom = count == 2 ? 118 : 130;
+        flagship_menu.area.bottom = count == 2 ? 118 : 130;
         menu_draw(&flagship_menu, 2);
         item = menu_choose(&flagship_menu, 0);
         if (item == 0xff)

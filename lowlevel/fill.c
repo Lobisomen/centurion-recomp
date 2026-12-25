@@ -39,8 +39,8 @@ static void fill(int left, int right, int first, int last)
 /* 0:7ea0 - Fill a rectangle between two opposite corners, both included. */
 void draw_filled(int16_t x1, int16_t y1, int16_t x2, int16_t y2)
 {
-    int left = max(min(x1, x2), draw_target.left), right = min(max(x1, x2), draw_target.right);
-    int first = max(min(y1, y2), draw_target.top), last = min(max(y1, y2), draw_target.bottom);
+    int left = max(min(x1, x2), draw_target.clip.left), right = min(max(x1, x2), draw_target.clip.right);
+    int first = max(min(y1, y2), draw_target.clip.top), last = min(max(y1, y2), draw_target.clip.bottom);
 
     if (left <= right)
         fill(left, right, first, last);

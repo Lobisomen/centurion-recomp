@@ -197,9 +197,9 @@ void sea_draw(int16_t left, int16_t top, int16_t right, int16_t bottom)
         vga_colors_turn(FIRST_COLOR, SHADES, STEP);
         moving = true;
     }
-    first = max(left, draw_target.left);
-    last = min(right, draw_target.right);
-    for (int y = max(top, draw_target.top); y <= min(min(bottom, draw_target.bottom), HIGH - 1); y++)
+    first = max(left, draw_target.clip.left);
+    last = min(right, draw_target.clip.right);
+    for (int y = max(top, draw_target.clip.top); y <= min(min(bottom, draw_target.clip.bottom), HIGH - 1); y++)
         for (int x = first; x <= last; x++)
             draw_target.pixels[draw_target.row_offsets[y] + x] = (uint8_t)(FIRST_COLOR + sea[y][x]);
 }

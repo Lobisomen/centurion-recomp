@@ -104,7 +104,7 @@ void great_nation_invade(void)
         if (total > chance)
             break;
     }
-    if (invaders[nation].active)
+    if (invaders[nation].army.active)
         invader_create_random();
     else {
         invaders[nation].wandering = 0;
@@ -121,7 +121,7 @@ void invader_create_random(void)
     int16_t any_free = 0;
 
     for (number = 7; number < 11; number++)
-        if (invaders[number].active == 0) {
+        if (invaders[number].army.active == 0) {
             slot = number;
             break;
         }
@@ -148,13 +148,13 @@ void invader_create(uint16_t slot, uint16_t province, uint16_t nation)
 {
     if (provinces[province].status == 0) {
         invaders[slot].area = province;
-        invaders[slot].nation = nation;
-        invaders[slot].infantry = provinces[province].infantry_full;
-        invaders[slot].cavalry = provinces[province].cavalry_full;
-        invaders[slot].elephants = provinces[province].elephants;
-        invaders[slot].discipline = provinces[province].discipline;
-        invaders[slot].morale = provinces[province].morale;
-        invaders[slot].active = -1;
+        invaders[slot].army.nation = nation;
+        invaders[slot].army.infantry = provinces[province].infantry_full;
+        invaders[slot].army.cavalry = provinces[province].cavalry_full;
+        invaders[slot].army.elephants = provinces[province].elephants;
+        invaders[slot].army.discipline = provinces[province].discipline;
+        invaders[slot].army.morale = provinces[province].morale;
+        invaders[slot].army.active = -1;
     }
 }
 
@@ -166,7 +166,7 @@ void invader_embark(uint16_t slot)
     uint16_t type, load, ships, number;
 
     type = random_below(3);
-    load = (invaders[slot].elephants * 2 + invaders[slot].cavalry) * 4 + invaders[slot].infantry;
+    load = (invaders[slot].army.elephants * 2 + invaders[slot].army.cavalry) * 4 + invaders[slot].army.infantry;
     ships = load / ship_capacity[type];
     ships += ships / 8;
     for (number = 0; number < 3; number++)
@@ -217,17 +217,17 @@ void foreign_fleet_man(uint16_t fleet)
     uint16_t type, slot, ships, men;
 
     fleets[fleet].legion = slot = fleet + 8;
-    invaders[slot].nation = fleets[fleet].home_province;
+    invaders[slot].army.nation = fleets[fleet].home_province;
     invaders[slot].area = fleets[fleet].sea_zone;
-    invaders[slot].elephants = 0;
-    invaders[fleet + 8].cavalry = 0;
-    invaders[slot].discipline = provinces[fleets[fleet].home_province].discipline;
-    invaders[slot].morale = provinces[fleets[fleet].home_province].morale;
-    invaders[slot].active = -1;
+    invaders[slot].army.elephants = 0;
+    invaders[fleet + 8].army.cavalry = 0;
+    invaders[slot].army.discipline = provinces[fleets[fleet].home_province].discipline;
+    invaders[slot].army.morale = provinces[fleets[fleet].home_province].morale;
+    invaders[slot].army.active = -1;
     for (type = 0; type < 3; type++) {
         ships = fleets[fleet].ships[type];
         if (ships) {
-            invaders[slot].infantry = men = min((uint16_t)(ship_capacity[type] * ships), 8000);
+            invaders[slot].army.infantry = men = min((uint16_t)(ship_capacity[type] * ships), 8000);
             fleets[fleet].men_per_ship = men / ships;
         }
     }

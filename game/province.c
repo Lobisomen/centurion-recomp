@@ -165,9 +165,9 @@ void foreign_area_show(uint8_t area)
 
     file_buffer[0] = 0;
     for (found = number = 0; number < 11; number++)
-        if (invaders[number].active && invaders[number].area == area) {
+        if (invaders[number].army.active && invaders[number].area == area) {
             strcpy(file_buffer, "Marauding Army\nof ");
-            strcat(file_buffer, area_names[invaders[number].nation]);
+            strcat(file_buffer, area_names[invaders[number].army.nation]);
             strcat(file_buffer, "\nin ");
             found = -1;
             break;

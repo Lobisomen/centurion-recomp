@@ -186,7 +186,7 @@ void foreign_forces_act(void)
 
     if (turn_number >= 5) {
         for (n = 0; n < 11; n++)
-            if (invaders[n].active)
+            if (invaders[n].army.active)
                 invader_advance(n);
         great_invasion_chance = add_capped(great_invasion_chance, 10, 50);
         if ((uint8_t)random_below(100) < great_invasion_chance) {
@@ -201,22 +201,22 @@ void foreign_forces_act(void)
                 invader_create_random();
         }
         for (n = 0; n < 11; n++)
-            if (invaders[n].active) {
-                nation = invaders[n].nation;
-                invaders[n].infantry = provinces[nation].infantry_full > (uint16_t)(invaders[n].infantry + 100) ?
-                    invaders[n].infantry + 100 : provinces[nation].infantry_full;
-                invaders[n].cavalry = provinces[nation].cavalry_full > (uint16_t)(invaders[n].cavalry + 20) ?
-                    invaders[n].cavalry + 20 : provinces[nation].cavalry_full;
+            if (invaders[n].army.active) {
+                nation = invaders[n].army.nation;
+                invaders[n].army.infantry = provinces[nation].infantry_full > (uint16_t)(invaders[n].army.infantry + 100) ?
+                    invaders[n].army.infantry + 100 : provinces[nation].infantry_full;
+                invaders[n].army.cavalry = provinces[nation].cavalry_full > (uint16_t)(invaders[n].army.cavalry + 20) ?
+                    invaders[n].army.cavalry + 20 : provinces[nation].cavalry_full;
             }
         for (n = 3; n < 6; n++)
             if (fleets[n].status != 0xff) {
                 invader = n + 8;
                 type = foreign_fleet_type[n - 3];
-                men = (uint16_t)(invaders[invader].infantry + 100) > 8000 ? 8000 : invaders[invader].infantry + 100;
+                men = (uint16_t)(invaders[invader].army.infantry + 100) > 8000 ? 8000 : invaders[invader].army.infantry + 100;
                 if (fleets[n].ships[type] < foreign_fleet_size[n - 3])
                     fleets[n].ships[type]++;
                 men = (uint16_t)(ship_capacity[type] * fleets[n].ships[type]) > men ? men : ship_capacity[type] * fleets[n].ships[type];
-                invaders[invader].infantry = men;
+                invaders[invader].army.infantry = men;
                 fleets[n].men_per_ship = men / fleets[n].ships[type];
             }
     }

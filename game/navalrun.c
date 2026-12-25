@@ -44,7 +44,7 @@ uint16_t naval_battle_run(uint8_t roman_fleet, uint8_t enemy_fleet)
         ship_men[0] = ship_capacity[ship_type[0]];
         army = fleets[enemy_fleet].legion;
         if (army != 0xff)
-            ship_courage[0] = invaders[army].morale;
+            ship_courage[0] = invaders[army].army.morale;
         else
             ship_courage[0] = provinces[fleets[enemy_fleet].home_province].morale;
         ship_courage[0] += enemy_courage_bonus[difficulty[3]];
@@ -59,7 +59,7 @@ uint16_t naval_battle_run(uint8_t roman_fleet, uint8_t enemy_fleet)
         }
         ship_courage[1] += roman_courage_bonus[difficulty[3]];
         naval_scene_draw(roman_fleet, enemy_fleet);
-        visible_screen.bottom = hidden_screen.bottom = draw_target.bottom = 185;
+        visible_screen.clip.bottom = hidden_screen.clip.bottom = draw_target.clip.bottom = 185;
         while (done == 0) {
             ship_distance = distance_between(ship_positions[1].y, ship_positions[1].x, ship_positions[0].y, ship_positions[0].x);
             ship_bearing[1] = heading_to(&ship_positions[1], &ship_positions[0]);
@@ -178,7 +178,7 @@ uint16_t naval_battle_run(uint8_t roman_fleet, uint8_t enemy_fleet)
                 fleets[enemy_fleet].status = 0xff;
                 army = fleets[enemy_fleet].legion;
                 if (army != 0xff)
-                    invaders[army].active = 0;
+                    invaders[army].army.active = 0;
                 result |= 2;
             }
         }

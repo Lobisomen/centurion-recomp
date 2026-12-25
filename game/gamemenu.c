@@ -24,7 +24,7 @@ int16_t game_menu_choose(void)
         game_start_over();
         break;
     case 3:
-        screen_show_area(game_menu.left, game_menu.top, game_menu.right, game_menu.bottom);
+        screen_show_area(game_menu.area.left, game_menu.area.top, game_menu.area.right, game_menu.area.bottom);
         strcpy(file_buffer, "CENTURION\nDefender of Rome\nby Kellyn Beck and Bits of Magic\n\nCopyright @ 1990, Kellyn Beck and\nBits of Magic. All Rights Reserved.\n");
         strcat(file_buffer, "Version 1.00B 5/29/90");
         message_show(file_buffer);

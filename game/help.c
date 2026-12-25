@@ -168,16 +168,16 @@ static void show(const char *title, const char *text, Place place)
         top = 32 - lines / 2;
         break;
     case IN_PANEL:
-        left = menu->left + 75 - width / 2;
-        top = menu->bottom - lines - 5;
+        left = menu->area.left + 75 - width / 2;
+        top = menu->area.bottom - lines - 5;
         break;
     case BESIDE_MENU:
         left = 317 - width;
         top = 2;
         break;
     case UNDER_MENU:
-        left = (menu->left + menu->right - width) / 2;
-        top = menu->bottom + 4;
+        left = (menu->area.left + menu->area.right - width) / 2;
+        top = menu->area.bottom + 4;
         break;
     default:
         left = 317 - width;
